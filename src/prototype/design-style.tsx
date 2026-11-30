@@ -1,7 +1,11 @@
-import { createContext, CSSProperties, HTMLAttributes, ReactNode, useContext } from 'react';
+import { createContext, CSSProperties, HTMLAttributes, ImgHTMLAttributes, ReactNode, useContext } from 'react';
 
-type Overrides = { text?: Record<string, ReactNode>; styles?: Record<string, CSSProperties> };
+type Overrides = { text?: Record<string, ReactNode>; styles?: Record<string, CSSProperties>; imageSources?: Record<string, string> };
 export const DesignOverrides = createContext<Overrides>({});
+export function DesignImage(props: ImgHTMLAttributes<HTMLImageElement>) {
+  const overrides = useContext(DesignOverrides);
+  return <img {...props} alt={props.alt ?? ''} src={overrides.imageSources?.[props.src ?? ''] ?? props.src} />;
+}
 type LayerProps = HTMLAttributes<HTMLDivElement> & { 'data-node-id'?: string; 'data-name'?: string };
 export function DesignBox(props: LayerProps) {
   const overrides = useContext(DesignOverrides);
@@ -24,7 +28,7 @@ const simple: Record<string, CSSProperties> = {
   'size-full': { width: '100%', height: '100%' }, 'w-full': { width: '100%' }, 'h-full': { height: '100%' }, 'max-w-none': { maxWidth: 'none' },
   'rounded-full': { borderRadius: 9999 }, 'bg-black': { backgroundColor: '#000000' }, 'bg-white': { backgroundColor: '#FFFFFF' },
   'text-black': { color: '#000000' }, 'text-white': { color: '#FFFFFF' },
-  'w-px': { width: 1 }, 'mb-0': { marginBottom: 0 }, 'border-3': { borderWidth: 3 }, 'border-4': { borderWidth: 4 },
+  'w-px': { width: 1 }, 'h-px': { height: 1 }, 'mb-0': { marginBottom: 0 }, 'border-3': { borderWidth: 3 }, 'border-4': { borderWidth: 4 },
 };
 const properties: Record<string, keyof CSSProperties> = {
   left: 'left', right: 'right', top: 'top', bottom: 'bottom', w: 'width', h: 'height',

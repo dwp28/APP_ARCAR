@@ -53,7 +53,7 @@ Solo se persisten favoritos en esta fase. La selección, ocupación y progreso d
 
 - Instalación limpia con `npm ci` en otra carpeta, sin reutilizar node_modules.
 - TypeScript estricto y ESLint.
-- Doce pruebas automáticas: filtros combinados, ordenación, búsqueda y recuperación, disponibilidad, selección, confirmación, ruta alternativa, restablecimiento y formato de favoritos.
+- Veinticuatro pruebas automáticas: búsqueda tolerante, filtros combinados, ordenación, disponibilidad, selección, confirmación, favoritos, notas, contenido compartido, restablecimiento y formato de almacenamiento.
 - Exportación web y paquete Android generados con Metro.
 - Expo Doctor: 21 de 21 comprobaciones de configuración y dependencias superadas.
 - Servidor Expo web arrancado y paquete servido; el registro confirma la inicialización de la aplicación.

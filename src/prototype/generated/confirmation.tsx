@@ -1,6 +1,6 @@
 // Geometry, typography and assets adapted from the team's Figma prototype.
 import { Asset } from 'expo-asset';
-import { designStyle, DesignText, DesignBox } from '../design-style';
+import { designStyle, DesignText, DesignBox, DesignImage } from '../design-style';
 
 const imgWifi = Asset.fromModule(require("../../../assets/prototype/817866a3f3589a23e6f1.svg")).uri;
 const imgIconHeart = Asset.fromModule(require("../../../assets/prototype/cc14aadb8148956397d7.svg")).uri;
@@ -22,7 +22,7 @@ function IOsStatusBarOscura({
       <DesignBox style={designStyle("absolute bg-black h-[9px] left-[305.2px] rounded-[1px] top-[23.5px] w-[3px]")} data-node-id="3:41" data-name="Rectangle" />
       <DesignBox style={designStyle("absolute bg-black h-[11.5px] left-[309.8px] rounded-[1px] top-[21px] w-[3px]")} data-node-id="3:42" data-name="Rectangle" />
       <DesignBox style={designStyle("absolute h-[12px] left-[317px] top-[21px] w-[17px]")} data-node-id="3:43" data-name="wifi">
-        <img alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgWifi} />
+        <DesignImage alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgWifi} />
       </DesignBox>
       <DesignBox style={designStyle("absolute border border-[rgba(0,0,0,0.4)] border-solid h-[12px] left-[339px] rounded-[3.5px] top-[20.5px] w-[25px]")} data-node-id="3:45" data-name="Rectangle" />
       <DesignBox style={designStyle("absolute bg-black h-[8px] left-[341px] rounded-[2px] top-[22.5px] w-[21px]")} data-node-id="3:46" data-name="Rectangle" />
@@ -48,7 +48,7 @@ function ArcarBoton25({
 }: ArcarBoton25Props) {
   return <DesignBox style={designStyle(className || "bg-[var(--color-bg-selected,#e8f2ff)] content-stretch flex gap-[var(--space-8,8px)] h-[52px] items-center justify-center overflow-clip relative rounded-[var(--radius-14,14px)] w-[353px]")} data-node-id="115:2778" data-name="Arcar/Botón/25">
       <DesignBox style={designStyle("relative shrink-0 size-[18px]")} data-node-id="115:2775" data-name="icon/heart">
-        <img alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgIconHeart} />
+        <DesignImage alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgIconHeart} />
       </DesignBox>
       <DesignText style={designStyle("[word-break:break-word] font-['Inter:Semi_Bold'] font-semibold leading-[normal] not-italic relative shrink-0 text-[17px] text-[color:var(--color-action-primary,#0a3d91)] whitespace-nowrap")} data-node-id="115:2776">
         {texto1}
@@ -72,15 +72,15 @@ function ArcarBoton16({
 export default function C3Fin() {
   return <DesignBox style={designStyle("bg-[var(--color-bg-surface,white)] relative size-full")} data-node-id="68:2622" data-name="C3 · Fin">
       <DesignBox style={designStyle("absolute left-[81.5px] size-[230px] top-[135px]")} data-node-id="68:2623" data-name="halo">
-        <img alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgHalo} />
+        <DesignImage alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgHalo} />
       </DesignBox>
       <DesignBox style={designStyle("absolute left-[calc(25%+28.25px)] size-[140px] top-[180px]")} data-node-id="68:2624" data-name="insignia">
         <DesignBox style={designStyle("absolute inset-[-14.29%_-21.43%_-28.57%_-21.43%]")}>
-          <img alt="" style={designStyle("block max-w-none size-full")} src={imgInsignia} />
+          <DesignImage alt="" style={designStyle("block max-w-none size-full")} src={imgInsignia} />
         </DesignBox>
       </DesignBox>
       <DesignBox style={designStyle("absolute left-[calc(25%+66.25px)] size-[64px] top-[218px]")} data-node-id="68:2625" data-name="flag">
-        <img alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgFlag} />
+        <DesignImage alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgFlag} />
       </DesignBox>
       <DesignText style={designStyle("-translate-x-1/2 [word-break:break-word] absolute font-['Inter:Bold'] font-bold leading-[normal] left-[196.5px] not-italic text-[32px] text-[color:var(--color-text-primary,#1c1c1e)] text-center top-[392px] tracking-[-0.48px] w-[345px]")} data-node-id="68:2626">
         ¡Has llegado!

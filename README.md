@@ -10,6 +10,10 @@ El prototipo y el sistema visual están disponibles en Figma. La tecnología de 
 
 El esqueleto de E3MA-70 incorpora Expo SDK 57, TypeScript y Expo Router, con pantallas conectadas para consultar plazas, seleccionar una, seguir un recorrido simulado y confirmar el aparcamiento. Incluye filtros, favoritos locales y estados de recuperación. La versión web reproduce las pantallas de Figma dentro de un iPhone de 393 × 852 px, con marco, Dynamic Island y barra inferior; el teléfono completo se adapta al tamaño de la ventana.
 
+Al abrir la web aparece Iniciar sesión. Los campos son editables y permiten entrar con datos de ejemplo. Crear cuenta lleva a la confirmación y a los tres pasos del onboarding. Este recorrido es de demostración: no crea cuentas reales ni guarda contraseñas. La base de datos y la autenticación real quedan aplazadas.
+
+La búsqueda reconoce palabras completas, fragmentos y pequeños errores de escritura. El mapa se puede arrastrar, ampliar y volver a centrar; sigue mostrando cartografía de demostración. El listado muestra los precios antes de abrir una plaza y la ruta ya no ofrece alternativas. Los favoritos tienen ficha, nombre editable, nota personal y panel para compartir; nombre y nota se conservan localmente.
+
 El catálogo, los precios, la disponibilidad y las indicaciones son simulados. El mapa nativo usa react-native-maps; la web utiliza los mapas vectoriales originales del prototipo con marcadores interactivos y recursos locales. La cartografía web es fija y no ofrece navegación GPS. La adaptación visual nativa y las pruebas en teléfonos físicos siguen pendientes.
 
 ## Tecnología

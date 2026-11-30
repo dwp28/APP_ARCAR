@@ -6,9 +6,11 @@ import { useFonts } from 'expo-font';
 import { Slot } from 'expo-router';
 import { ParkingProvider } from '@/features/parking/context';
 import { PhoneStage } from '@/prototype/PhoneStage';
+import { DemoSessionProvider } from '@/features/session/context';
+import { AuthGate } from '@/prototype/AuthFlow';
 
 export default function WebLayout() {
   const [loaded, error] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold });
   if (!loaded && !error) return null;
-  return <ParkingProvider><PhoneStage><Slot /></PhoneStage></ParkingProvider>;
+  return <DemoSessionProvider><ParkingProvider><PhoneStage><AuthGate><Slot /></AuthGate></PhoneStage></ParkingProvider></DemoSessionProvider>;
 }

@@ -1,6 +1,6 @@
 // Geometry, typography and assets adapted from the team's Figma prototype.
 import { Asset } from 'expo-asset';
-import { designStyle, DesignText, DesignBox } from '../design-style';
+import { designStyle, DesignText, DesignBox, DesignImage } from '../design-style';
 
 const imgWifi = Asset.fromModule(require("../../../assets/prototype/817866a3f3589a23e6f1.svg")).uri;
 const imgHouse = Asset.fromModule(require("../../../assets/prototype/eecaa0d5b4156d68b448.svg")).uri;
@@ -42,7 +42,7 @@ function IOsStatusBarOscura({
       <DesignBox style={designStyle("absolute bg-black h-[9px] left-[305.2px] rounded-[1px] top-[23.5px] w-[3px]")} data-node-id="3:41" data-name="Rectangle" />
       <DesignBox style={designStyle("absolute bg-black h-[11.5px] left-[309.8px] rounded-[1px] top-[21px] w-[3px]")} data-node-id="3:42" data-name="Rectangle" />
       <DesignBox style={designStyle("absolute h-[12px] left-[317px] top-[21px] w-[17px]")} data-node-id="3:43" data-name="wifi">
-        <img alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgWifi} />
+        <DesignImage alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgWifi} />
       </DesignBox>
       <DesignBox style={designStyle("absolute border border-[rgba(0,0,0,0.4)] border-solid h-[12px] left-[339px] rounded-[3.5px] top-[20.5px] w-[25px]")} data-node-id="3:45" data-name="Rectangle" />
       <DesignBox style={designStyle("absolute bg-black h-[8px] left-[341px] rounded-[2px] top-[22.5px] w-[21px]")} data-node-id="3:46" data-name="Rectangle" />
@@ -71,7 +71,7 @@ function ArcarTarjeta12({
   return <DesignBox style={designStyle(className || "h-[64px] relative w-[353px]")} data-node-id="115:2472" data-name="Arcar/Tarjeta/12">
       <DesignBox style={designStyle("absolute bg-[var(--color-status-available,#34c759)] left-[16px] rounded-[8.32px] size-[32px] top-[16px]")} data-node-id="115:2465" data-name="icono house">
         <DesignBox style={designStyle("absolute left-[7.04px] size-[17.92px] top-[7.04px]")} data-node-id="115:2466" data-name="house">
-          <img alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgHouse} />
+          <DesignImage alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgHouse} />
         </DesignBox>
       </DesignBox>
       <DesignText style={designStyle("[word-break:break-word] absolute font-['Inter:Medium'] font-medium leading-[normal] left-[60px] not-italic text-[17px] text-[color:var(--color-text-primary,#1c1c1e)] top-[12px] whitespace-nowrap")} data-node-id="115:2467">
@@ -81,7 +81,7 @@ function ArcarTarjeta12({
         {texto2}
       </DesignText>
       <DesignBox style={designStyle("absolute left-[328px] size-[14px] top-[25px]")} data-node-id="115:2469" data-name="chev-right">
-        <img alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgChevRight} />
+        <DesignImage alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgChevRight} />
       </DesignBox>
     </DesignBox>;
 }
@@ -102,7 +102,7 @@ export default function D1ListaFavoritos() {
         <DesignBox style={designStyle("absolute block cursor-pointer h-[64px] left-0 top-0 w-[353px]")} data-node-id="115:2444" data-name="row: Casa">
           <DesignBox style={designStyle("absolute bg-[var(--icon-tile-34c759,#34c759)] left-[16px] rounded-[8.32px] size-[32px] top-[16px]")} data-node-id="I115:2444;115:2415" data-name="icono briefcase">
             <DesignBox style={designStyle("absolute left-[7.04px] size-[17.92px] top-[7.04px]")} data-node-id="I115:2444;115:2416" data-name="briefcase">
-              <img alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgBriefcase} />
+              <DesignImage alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgBriefcase} />
             </DesignBox>
           </DesignBox>
           <DesignText style={designStyle("[word-break:break-word] absolute font-['Inter:Medium'] font-medium leading-[normal] left-[60px] not-italic text-[17px] text-[color:var(--color-text-primary,#1c1c1e)] text-left top-[12px] whitespace-nowrap")} data-node-id="I115:2444;115:2417">
@@ -112,14 +112,14 @@ export default function D1ListaFavoritos() {
             Calle Mayor, 10 · 5 libres
           </DesignText>
           <DesignBox style={designStyle("absolute left-[328px] size-[14px] top-[25px]")} data-node-id="I115:2444;115:2419" data-name="chev-right">
-            <img alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgChevRight1} />
+            <DesignImage alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgChevRight1} />
           </DesignBox>
           <DesignBox style={designStyle("absolute bg-[var(--icon-tile-c6c6c8,#c6c6c8)] h-[0.5px] left-[60px] top-[63.5px] w-[293px]")} data-node-id="I115:2444;115:2420" data-name="Rectangle" />
         </DesignBox>
         <DesignBox style={designStyle("absolute block cursor-pointer h-[64px] left-0 top-[64px] w-[353px]")} data-node-id="115:2454" data-name="row: Trabajo">
           <DesignBox style={designStyle("absolute bg-[var(--icon-tile-ff9500,#ff9500)] left-[16px] rounded-[8.32px] size-[32px] top-[16px]")} data-node-id="I115:2454;115:2415" data-name="icono briefcase">
             <DesignBox style={designStyle("absolute left-[7.04px] size-[17.92px] top-[7.04px]")} data-node-id="I115:2454;115:2416" data-name="briefcase">
-              <img alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgBriefcase1} />
+              <DesignImage alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgBriefcase1} />
             </DesignBox>
           </DesignBox>
           <DesignText style={designStyle("[word-break:break-word] absolute font-['Inter:Medium'] font-medium leading-[normal] left-[60px] not-italic text-[17px] text-[color:var(--color-text-primary,#1c1c1e)] text-left top-[12px] whitespace-nowrap")} data-node-id="I115:2454;115:2417">
@@ -129,7 +129,7 @@ export default function D1ListaFavoritos() {
             Calle Gran Vía, 32 · 8 libres
           </DesignText>
           <DesignBox style={designStyle("absolute left-[328px] size-[14px] top-[25px]")} data-node-id="I115:2454;115:2419" data-name="chev-right">
-            <img alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgChevRight1} />
+            <DesignImage alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgChevRight1} />
           </DesignBox>
           <DesignBox style={designStyle("absolute bg-[var(--icon-tile-c6c6c8,#c6c6c8)] h-[0.5px] left-[60px] top-[63.5px] w-[293px]")} data-node-id="I115:2454;115:2420" data-name="Rectangle" />
         </DesignBox>
@@ -141,60 +141,60 @@ export default function D1ListaFavoritos() {
       <DesignBox style={designStyle("absolute bg-[var(--color-bg-surface,white)] h-[92px] left-[20px] rounded-[var(--radius-16,16px)] top-[440px] w-[353px]")} data-node-id="68:2718" data-name="sugerencia">
         <DesignBox style={designStyle("absolute bg-[#f2f1ee] left-[12px] overflow-clip rounded-[var(--radius-12,12px)] size-[68px] top-[12px]")} data-node-id="68:2719" data-name="mapa">
           <DesignBox style={designStyle("absolute left-[-215.6px] overflow-clip size-[1560px] top-[-341.7px]")} data-node-id="68:2720" data-name="Mapa/Madrid Centro (OSM)">
-            <img alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgMapaMadridCentroOsm} />
+            <DesignImage alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgMapaMadridCentroOsm} />
             <DesignBox style={designStyle("absolute inset-[-3.52%_-3.11%_-25.66%_-4.08%]")} data-node-id="I68:2720;2:4" data-name="Vector">
-              <img alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgVector} />
+              <DesignImage alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgVector} />
             </DesignBox>
             <DesignBox style={designStyle("absolute inset-[-0.13%_0.13%_0.57%_2.11%]")} data-node-id="I68:2720;2:5" data-name="Vector">
-              <img alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgVector1} />
+              <DesignImage alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgVector1} />
             </DesignBox>
             <DesignBox style={designStyle("absolute inset-[1.21%_-6.93%_1.55%_4.13%]")} data-node-id="I68:2720;2:6" data-name="Vector">
-              <img alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgVector2} />
+              <DesignImage alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgVector2} />
             </DesignBox>
             <DesignBox style={designStyle("absolute inset-[-3.46%_-2.66%_-2.36%_-5.12%]")} data-node-id="I68:2720;2:7" data-name="Vector">
-              <img alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgVector3} />
+              <DesignImage alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgVector3} />
             </DesignBox>
             <DesignBox style={designStyle("absolute inset-[-6.3%_-8.54%_-2.29%_-16.96%]")} data-node-id="I68:2720;2:8" data-name="Vector">
-              <img alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgVector4} />
+              <DesignImage alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgVector4} />
             </DesignBox>
             <DesignBox style={designStyle("absolute inset-[-1.28%_0.08%_-1.99%_-15.02%]")} data-node-id="I68:2720;2:9" data-name="Vector">
               <DesignBox style={designStyle("absolute inset-[-0.24%_-0.22%]")}>
-                <img alt="" style={designStyle("block max-w-none size-full")} src={imgVector5} />
+                <DesignImage alt="" style={designStyle("block max-w-none size-full")} src={imgVector5} />
               </DesignBox>
             </DesignBox>
             <DesignBox style={designStyle("absolute inset-[-21.58%_-14.42%_-19.67%_-14.6%]")} data-node-id="I68:2720;2:10" data-name="Vector">
               <DesignBox style={designStyle("absolute inset-[-0.25%_-0.27%]")}>
-                <img alt="" style={designStyle("block max-w-none size-full")} src={imgVector6} />
+                <DesignImage alt="" style={designStyle("block max-w-none size-full")} src={imgVector6} />
               </DesignBox>
             </DesignBox>
             <DesignBox style={designStyle("absolute inset-[-4.08%_-7.13%_-5.37%_-2.27%]")} data-node-id="I68:2720;2:11" data-name="Vector">
               <DesignBox style={designStyle("absolute inset-[-0.46%]")}>
-                <img alt="" style={designStyle("block max-w-none size-full")} src={imgVector7} />
+                <DesignImage alt="" style={designStyle("block max-w-none size-full")} src={imgVector7} />
               </DesignBox>
             </DesignBox>
             <DesignBox style={designStyle("absolute inset-[-3.13%_-2.14%_48.56%_-16.37%]")} data-node-id="I68:2720;2:12" data-name="Vector">
               <DesignBox style={designStyle("absolute inset-[-1.11%_-0.51%]")}>
-                <img alt="" style={designStyle("block max-w-none size-full")} src={imgVector8} />
+                <DesignImage alt="" style={designStyle("block max-w-none size-full")} src={imgVector8} />
               </DesignBox>
             </DesignBox>
             <DesignBox style={designStyle("absolute inset-[-1.28%_0.08%_-1.99%_-15.02%]")} data-node-id="I68:2720;2:13" data-name="Vector">
               <DesignBox style={designStyle("absolute inset-[-0.18%_-0.16%]")}>
-                <img alt="" style={designStyle("block max-w-none size-full")} src={imgVector9} />
+                <DesignImage alt="" style={designStyle("block max-w-none size-full")} src={imgVector9} />
               </DesignBox>
             </DesignBox>
             <DesignBox style={designStyle("absolute inset-[-21.58%_-14.42%_-19.67%_-14.6%]")} data-node-id="I68:2720;2:14" data-name="Vector">
               <DesignBox style={designStyle("absolute inset-[-0.21%_-0.23%]")}>
-                <img alt="" style={designStyle("block max-w-none size-full")} src={imgVector10} />
+                <DesignImage alt="" style={designStyle("block max-w-none size-full")} src={imgVector10} />
               </DesignBox>
             </DesignBox>
             <DesignBox style={designStyle("absolute inset-[-4.08%_-7.13%_-5.37%_-2.27%]")} data-node-id="I68:2720;2:15" data-name="Vector">
               <DesignBox style={designStyle("absolute inset-[-0.4%]")}>
-                <img alt="" style={designStyle("block max-w-none size-full")} src={imgVector11} />
+                <DesignImage alt="" style={designStyle("block max-w-none size-full")} src={imgVector11} />
               </DesignBox>
             </DesignBox>
             <DesignBox style={designStyle("absolute inset-[-3.13%_-2.14%_48.56%_-16.37%]")} data-node-id="I68:2720;2:16" data-name="Vector">
               <DesignBox style={designStyle("absolute inset-[-0.95%_-0.44%]")}>
-                <img alt="" style={designStyle("block max-w-none size-full")} src={imgVector12} />
+                <DesignImage alt="" style={designStyle("block max-w-none size-full")} src={imgVector12} />
               </DesignBox>
             </DesignBox>
             <DesignBox style={{
@@ -740,7 +740,7 @@ export default function D1ListaFavoritos() {
           </DesignBox>
           <DesignBox style={designStyle("absolute bg-[#5856d6] border-[2.1px] border-[var(--color-bg-surface,white)] border-solid drop-shadow-[0px_2.1px_2.8px_rgba(0,0,0,0.3)] left-[12px] rounded-[15.4px] size-[30.8px] top-[12px]")} data-node-id="68:2721" data-name="lugar">
             <DesignBox style={designStyle("absolute left-[5.6px] size-[15.4px] top-[5.6px]")} data-node-id="68:2722" data-name="grad">
-              <img alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgGrad} />
+              <DesignImage alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgGrad} />
             </DesignBox>
           </DesignBox>
         </DesignBox>
@@ -760,7 +760,7 @@ export default function D1ListaFavoritos() {
         <DesignBox style={designStyle("absolute bg-[rgba(0,0,0,0.18)] h-[0.5px] left-0 top-0 w-[393px]")} data-node-id="I68:2727;3:303" data-name="separador" />
         <DesignBox style={designStyle("absolute block cursor-pointer h-[49px] left-0 overflow-clip top-0 w-[98px]")} data-node-id="I68:2727;3:304" data-name="tab/Inicio">
           <DesignBox style={designStyle("absolute left-[36.5px] size-[25px] top-[6px]")} data-node-id="I68:2727;3:305" data-name="icon/house">
-            <img alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgIconHouse} />
+            <DesignImage alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgIconHouse} />
           </DesignBox>
           <DesignText style={designStyle("-translate-x-1/2 [word-break:break-word] absolute font-['Inter:Medium'] font-medium h-[12px] leading-[normal] left-[49px] not-italic text-[#8e8e93] text-[10px] text-center top-[34px] w-[98px]")} data-node-id="I68:2727;3:307">
             Inicio
@@ -768,7 +768,7 @@ export default function D1ListaFavoritos() {
         </DesignBox>
         <DesignBox style={designStyle("absolute block cursor-pointer h-[49px] left-[98.25px] overflow-clip top-0 w-[98px]")} data-node-id="I68:2727;3:308" data-name="tab/Mapa">
           <DesignBox style={designStyle("absolute left-[36.5px] size-[25px] top-[6px]")} data-node-id="I68:2727;3:309" data-name="icon/map">
-            <img alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgIconMap} />
+            <DesignImage alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgIconMap} />
           </DesignBox>
           <DesignText style={designStyle("-translate-x-1/2 [word-break:break-word] absolute font-['Inter:Medium'] font-medium h-[12px] leading-[normal] left-[49px] not-italic text-[#8e8e93] text-[10px] text-center top-[34px] w-[98px]")} data-node-id="I68:2727;3:312">
             Mapa
@@ -776,7 +776,7 @@ export default function D1ListaFavoritos() {
         </DesignBox>
         <DesignBox style={designStyle("absolute h-[49px] left-[196.5px] overflow-clip top-0 w-[98px]")} data-node-id="I68:2727;3:313" data-name="tab/Favoritos">
           <DesignBox style={designStyle("absolute left-[36.5px] size-[25px] top-[6px]")} data-node-id="I68:2727;3:314" data-name="icon/heart">
-            <img alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgIconHeart} />
+            <DesignImage alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgIconHeart} />
           </DesignBox>
           <DesignText style={designStyle("-translate-x-1/2 [word-break:break-word] absolute font-['Inter:Medium'] font-medium h-[12px] leading-[normal] left-[49px] not-italic text-[#0a7cff] text-[10px] text-center top-[34px] w-[98px]")} data-node-id="I68:2727;3:316">
             Favoritos
@@ -784,7 +784,7 @@ export default function D1ListaFavoritos() {
         </DesignBox>
         <DesignBox style={designStyle("absolute block cursor-pointer h-[49px] left-[294.75px] overflow-clip top-0 w-[98px]")} data-node-id="I68:2727;3:317" data-name="tab/Perfil">
           <DesignBox style={designStyle("absolute left-[36.5px] size-[25px] top-[6px]")} data-node-id="I68:2727;3:318" data-name="icon/person-circle">
-            <img alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgIconPersonCircle} />
+            <DesignImage alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgIconPersonCircle} />
           </DesignBox>
           <DesignText style={designStyle("-translate-x-1/2 [word-break:break-word] absolute font-['Inter:Medium'] font-medium h-[12px] leading-[normal] left-[49px] not-italic text-[#8e8e93] text-[10px] text-center top-[34px] w-[98px]")} data-node-id="I68:2727;3:322">
             Perfil
