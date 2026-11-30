@@ -1,6 +1,6 @@
 // Geometry, typography and assets adapted from the team's Figma prototype.
 import { Asset } from 'expo-asset';
-import { designStyle, DesignText, DesignBox } from '../design-style';
+import { designStyle, DesignText, DesignBox, DesignImage } from '../design-style';
 
 const imgWifi = Asset.fromModule(require("../../../assets/prototype/817866a3f3589a23e6f1.svg")).uri;
 const imgChevRight = Asset.fromModule(require("../../../assets/prototype/8a4c66d19f237f18f901.svg")).uri;
@@ -22,7 +22,7 @@ function IOsStatusBarOscura({
       <DesignBox style={designStyle("absolute bg-black h-[9px] left-[305.2px] rounded-[1px] top-[23.5px] w-[3px]")} data-node-id="3:41" data-name="Rectangle" />
       <DesignBox style={designStyle("absolute bg-black h-[11.5px] left-[309.8px] rounded-[1px] top-[21px] w-[3px]")} data-node-id="3:42" data-name="Rectangle" />
       <DesignBox style={designStyle("absolute h-[12px] left-[317px] top-[21px] w-[17px]")} data-node-id="3:43" data-name="wifi">
-        <img alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgWifi} />
+        <DesignImage alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgWifi} />
       </DesignBox>
       <DesignBox style={designStyle("absolute border border-[rgba(0,0,0,0.4)] border-solid h-[12px] left-[339px] rounded-[3.5px] top-[20.5px] w-[25px]")} data-node-id="3:45" data-name="Rectangle" />
       <DesignBox style={designStyle("absolute bg-black h-[8px] left-[341px] rounded-[2px] top-[22.5px] w-[21px]")} data-node-id="3:46" data-name="Rectangle" />
@@ -81,7 +81,7 @@ function ArcarTarjeta19({
         {texto1}
       </DesignText>
       <DesignBox style={designStyle("absolute left-[328px] size-[14px] top-[19px]")} data-node-id="115:2629" data-name="chev-right">
-        <img alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgChevRight} />
+        <DesignImage alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgChevRight} />
       </DesignBox>
       <DesignText style={designStyle("[word-break:break-word] absolute font-['Inter:Regular'] font-normal leading-[normal] left-[271px] not-italic text-[17px] text-[color:var(--color-text-muted,#8e8e93)] top-[15px] whitespace-nowrap")} data-node-id="115:2630">
         {texto2}
@@ -92,7 +92,7 @@ export default function B3FiltroBusqueda() {
   return <DesignBox style={designStyle("bg-[var(--color-bg-canvas,#f2f2f7)] relative size-full")} data-node-id="68:2404" data-name="B3 · Filtro búsqueda">
       <button style={designStyle("absolute content-stretch cursor-pointer flex gap-[var(--space-4,4px)] h-[44px] items-center left-[6px] overflow-clip px-[var(--space-8,8px)] top-[54px]")} data-node-id="68:2405" data-name="back">
         <DesignBox style={designStyle("relative shrink-0 size-[22px]")} data-node-id="68:2406" data-name="icon/chev-left">
-          <img alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgIconChevLeft} />
+          <DesignImage alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgIconChevLeft} />
         </DesignBox>
         <DesignText style={designStyle("[word-break:break-word] font-['Inter:Regular'] font-normal leading-[normal] not-italic relative shrink-0 text-[17px] text-[color:var(--color-action-primary,#0a3d91)] text-left whitespace-nowrap")} data-node-id="68:2407">
           Atrás
@@ -155,7 +155,7 @@ export default function B3FiltroBusqueda() {
           </DesignText>
           <DesignBox style={designStyle("absolute h-[31px] left-[286px] top-[10.5px] w-[51px]")} data-node-id="I115:2617;115:2613" data-name="switch">
             <DesignBox style={designStyle("absolute inset-[-9.68%_-11.76%_-29.03%_0]")}>
-              <img alt="" style={designStyle("block max-w-none size-full")} src={imgSwitch} />
+              <DesignImage alt="" style={designStyle("block max-w-none size-full")} src={imgSwitch} />
             </DesignBox>
           </DesignBox>
           <DesignBox style={designStyle("absolute bg-[var(--icon-tile-c6c6c8,#c6c6c8)] h-[0.5px] left-[16px] top-[51.5px] w-[337px]")} data-node-id="I115:2617;115:2615" data-name="Rectangle" />
@@ -166,7 +166,7 @@ export default function B3FiltroBusqueda() {
           </DesignText>
           <DesignBox style={designStyle("absolute h-[31px] left-[286px] top-[10.5px] w-[51px]")} data-node-id="I115:2622;115:2613" data-name="switch">
             <DesignBox style={designStyle("absolute inset-[-9.68%_-11.76%_-29.03%_0]")}>
-              <img alt="" style={designStyle("block max-w-none size-full")} src={imgSwitch1} />
+              <DesignImage alt="" style={designStyle("block max-w-none size-full")} src={imgSwitch1} />
             </DesignBox>
           </DesignBox>
           <DesignBox style={designStyle("absolute bg-[var(--icon-tile-c6c6c8,#c6c6c8)] h-[0.5px] left-[16px] top-[51.5px] w-[337px]")} data-node-id="I115:2622;115:2615" data-name="Rectangle" />

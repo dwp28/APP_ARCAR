@@ -1,6 +1,6 @@
 // Geometry, typography and assets adapted from the team's Figma prototype.
 import { Asset } from 'expo-asset';
-import { designStyle, DesignText, DesignBox } from '../design-style';
+import { designStyle, DesignText, DesignBox, DesignImage } from '../design-style';
 
 const imgWifi = Asset.fromModule(require("../../../assets/prototype/817866a3f3589a23e6f1.svg")).uri;
 const imgIconCar = Asset.fromModule(require("../../../assets/prototype/4f8f2a7dfa4a09abb893.svg")).uri;
@@ -21,14 +21,13 @@ const imgVector12 = Asset.fromModule(require("../../../assets/prototype/3809c666
 const imgRuta = Asset.fromModule(require("../../../assets/prototype/5a6d39316186dc97ac27.svg")).uri;
 const imgRuta1 = Asset.fromModule(require("../../../assets/prototype/ec1e625cbd262922c341.svg")).uri;
 const imgRuta2 = Asset.fromModule(require("../../../assets/prototype/a0b0de55bfbde81de6a5.svg")).uri;
-const imgPlazaOcupada = Asset.fromModule(require("../../../assets/prototype/33863dcb9b9b8b11b428.svg")).uri;
+const imgPlazaOcupada = Asset.fromModule(require("../../../assets/prototype/c62ddb314a0e910cdd71.svg")).uri;
 const imgHalo = Asset.fromModule(require("../../../assets/prototype/9a82565730c0062a3ad5.svg")).uri;
 const imgCar = Asset.fromModule(require("../../../assets/prototype/f1f71e819528679f288e.svg")).uri;
 const imgPrecision = Asset.fromModule(require("../../../assets/prototype/df6e8405b0f9e07e8fd6.svg")).uri;
 const imgLocation = Asset.fromModule(require("../../../assets/prototype/07e519c9f3b2b9ee0b9f.svg")).uri;
 const imgTurnRight = Asset.fromModule(require("../../../assets/prototype/7dd60841a3646976fb46.svg")).uri;
 const imgEllipse = Asset.fromModule(require("../../../assets/prototype/e5c8382b348080c9edea.svg")).uri;
-const imgIconSwap = Asset.fromModule(require("../../../assets/prototype/6ba2c6b15c43608c16b8.svg")).uri;
 function IOsStatusBarOscura({
   className
 }: {
@@ -44,7 +43,7 @@ function IOsStatusBarOscura({
       <DesignBox style={designStyle("absolute bg-black h-[9px] left-[305.2px] rounded-[1px] top-[23.5px] w-[3px]")} data-node-id="3:41" data-name="Rectangle" />
       <DesignBox style={designStyle("absolute bg-black h-[11.5px] left-[309.8px] rounded-[1px] top-[21px] w-[3px]")} data-node-id="3:42" data-name="Rectangle" />
       <DesignBox style={designStyle("absolute h-[12px] left-[317px] top-[21px] w-[17px]")} data-node-id="3:43" data-name="wifi">
-        <img alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgWifi} />
+        <DesignImage alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgWifi} />
       </DesignBox>
       <DesignBox style={designStyle("absolute border border-[rgba(0,0,0,0.4)] border-solid h-[12px] left-[339px] rounded-[3.5px] top-[20.5px] w-[25px]")} data-node-id="3:45" data-name="Rectangle" />
       <DesignBox style={designStyle("absolute bg-black h-[8px] left-[341px] rounded-[2px] top-[22.5px] w-[21px]")} data-node-id="3:46" data-name="Rectangle" />
@@ -70,7 +69,7 @@ function ArcarBoton42({
 }: ArcarBoton42Props) {
   return <DesignBox style={designStyle(className || "bg-[var(--color-action-primary,#0a3d91)] content-stretch flex gap-[var(--space-8,8px)] h-[52px] items-center justify-center overflow-clip relative rounded-[var(--radius-14,14px)] w-[353px]")} data-node-id="115:3051" data-name="Arcar/Botón/42">
       <DesignBox style={designStyle("relative shrink-0 size-[18px]")} data-node-id="115:3044" data-name="icon/car">
-        <img alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgIconCar} />
+        <DesignImage alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgIconCar} />
       </DesignBox>
       <DesignText style={designStyle("[word-break:break-word] font-['Inter:Semi_Bold'] font-semibold leading-[normal] not-italic relative shrink-0 text-[17px] text-[color:var(--color-text-inverse,white)] whitespace-nowrap")} data-node-id="115:3045">
         {texto1}
@@ -81,60 +80,60 @@ export default function C21RutaAPlazaGranVia32() {
   return <DesignBox style={designStyle("bg-[var(--color-bg-surface,white)] relative size-full")} data-node-id="68:3014" data-name="C2.1 · Ruta a plaza (Gran Vía, 32)">
       <DesignBox style={designStyle("absolute bg-[#f2f1ee] h-[852px] left-0 overflow-clip top-0 w-[393px]")} data-node-id="68:3015" data-name="mapa">
         <DesignBox style={designStyle("absolute left-[-624.38px] overflow-clip size-[1978.022px] top-[-474.62px]")} data-node-id="68:3016" data-name="Mapa/Madrid Centro (OSM)">
-          <img alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgMapaMadridCentroOsm} />
+          <DesignImage alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgMapaMadridCentroOsm} />
           <DesignBox style={designStyle("absolute inset-[-3.52%_-3.11%_-25.66%_-4.08%]")} data-node-id="I68:3016;2:4" data-name="Vector">
-            <img alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgVector} />
+            <DesignImage alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgVector} />
           </DesignBox>
           <DesignBox style={designStyle("absolute inset-[-0.13%_0.13%_0.57%_2.11%]")} data-node-id="I68:3016;2:5" data-name="Vector">
-            <img alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgVector1} />
+            <DesignImage alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgVector1} />
           </DesignBox>
           <DesignBox style={designStyle("absolute inset-[1.21%_-6.93%_1.55%_4.13%]")} data-node-id="I68:3016;2:6" data-name="Vector">
-            <img alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgVector2} />
+            <DesignImage alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgVector2} />
           </DesignBox>
           <DesignBox style={designStyle("absolute inset-[-3.46%_-2.66%_-2.36%_-5.12%]")} data-node-id="I68:3016;2:7" data-name="Vector">
-            <img alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgVector3} />
+            <DesignImage alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgVector3} />
           </DesignBox>
           <DesignBox style={designStyle("absolute inset-[-6.3%_-8.54%_-2.29%_-16.96%]")} data-node-id="I68:3016;2:8" data-name="Vector">
-            <img alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgVector4} />
+            <DesignImage alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgVector4} />
           </DesignBox>
           <DesignBox style={designStyle("absolute inset-[-1.28%_0.07%_-1.99%_-15.03%]")} data-node-id="I68:3016;2:9" data-name="Vector">
             <DesignBox style={designStyle("absolute inset-[-0.24%_-0.22%]")}>
-              <img alt="" style={designStyle("block max-w-none size-full")} src={imgVector5} />
+              <DesignImage alt="" style={designStyle("block max-w-none size-full")} src={imgVector5} />
             </DesignBox>
           </DesignBox>
           <DesignBox style={designStyle("absolute inset-[-21.58%_-14.42%_-19.67%_-14.6%]")} data-node-id="I68:3016;2:10" data-name="Vector">
             <DesignBox style={designStyle("absolute inset-[-0.25%_-0.27%]")}>
-              <img alt="" style={designStyle("block max-w-none size-full")} src={imgVector6} />
+              <DesignImage alt="" style={designStyle("block max-w-none size-full")} src={imgVector6} />
             </DesignBox>
           </DesignBox>
           <DesignBox style={designStyle("absolute inset-[-4.08%_-7.13%_-5.37%_-2.28%]")} data-node-id="I68:3016;2:11" data-name="Vector">
             <DesignBox style={designStyle("absolute inset-[-0.46%]")}>
-              <img alt="" style={designStyle("block max-w-none size-full")} src={imgVector7} />
+              <DesignImage alt="" style={designStyle("block max-w-none size-full")} src={imgVector7} />
             </DesignBox>
           </DesignBox>
           <DesignBox style={designStyle("absolute inset-[-3.13%_-2.14%_48.56%_-16.37%]")} data-node-id="I68:3016;2:12" data-name="Vector">
             <DesignBox style={designStyle("absolute inset-[-1.11%_-0.51%]")}>
-              <img alt="" style={designStyle("block max-w-none size-full")} src={imgVector8} />
+              <DesignImage alt="" style={designStyle("block max-w-none size-full")} src={imgVector8} />
             </DesignBox>
           </DesignBox>
           <DesignBox style={designStyle("absolute inset-[-1.28%_0.07%_-1.99%_-15.03%]")} data-node-id="I68:3016;2:13" data-name="Vector">
             <DesignBox style={designStyle("absolute inset-[-0.18%_-0.16%]")}>
-              <img alt="" style={designStyle("block max-w-none size-full")} src={imgVector9} />
+              <DesignImage alt="" style={designStyle("block max-w-none size-full")} src={imgVector9} />
             </DesignBox>
           </DesignBox>
           <DesignBox style={designStyle("absolute inset-[-21.58%_-14.42%_-19.67%_-14.6%]")} data-node-id="I68:3016;2:14" data-name="Vector">
             <DesignBox style={designStyle("absolute inset-[-0.21%_-0.23%]")}>
-              <img alt="" style={designStyle("block max-w-none size-full")} src={imgVector10} />
+              <DesignImage alt="" style={designStyle("block max-w-none size-full")} src={imgVector10} />
             </DesignBox>
           </DesignBox>
           <DesignBox style={designStyle("absolute inset-[-4.08%_-7.13%_-5.37%_-2.28%]")} data-node-id="I68:3016;2:15" data-name="Vector">
             <DesignBox style={designStyle("absolute inset-[-0.4%]")}>
-              <img alt="" style={designStyle("block max-w-none size-full")} src={imgVector11} />
+              <DesignImage alt="" style={designStyle("block max-w-none size-full")} src={imgVector11} />
             </DesignBox>
           </DesignBox>
           <DesignBox style={designStyle("absolute inset-[-3.13%_-2.14%_48.56%_-16.37%]")} data-node-id="I68:3016;2:16" data-name="Vector">
             <DesignBox style={designStyle("absolute inset-[-0.95%_-0.44%]")}>
-              <img alt="" style={designStyle("block max-w-none size-full")} src={imgVector12} />
+              <DesignImage alt="" style={designStyle("block max-w-none size-full")} src={imgVector12} />
             </DesignBox>
           </DesignBox>
           <DesignBox style={{
@@ -680,49 +679,49 @@ export default function C21RutaAPlazaGranVia32() {
         </DesignBox>
         <DesignBox style={designStyle("absolute h-[245.604px] left-[46.5px] top-[262.2px] w-[300px]")} data-node-id="68:3017" data-name="ruta">
           <DesignBox style={designStyle("absolute inset-[-3.05%_-2.5%]")}>
-            <img alt="" style={designStyle("block max-w-none size-full")} src={imgRuta} />
+            <DesignImage alt="" style={designStyle("block max-w-none size-full")} src={imgRuta} />
           </DesignBox>
         </DesignBox>
         <DesignBox style={designStyle("absolute h-[245.604px] left-[46.5px] top-[262.2px] w-[300px]")} data-node-id="68:3018" data-name="ruta">
           <DesignBox style={designStyle("absolute inset-[-1.83%_-1.5%]")}>
-            <img alt="" style={designStyle("block max-w-none size-full")} src={imgRuta1} />
+            <DesignImage alt="" style={designStyle("block max-w-none size-full")} src={imgRuta1} />
           </DesignBox>
         </DesignBox>
         <DesignBox style={designStyle("absolute h-[113.736px] left-[-91.96px] top-[148.46px] w-[138.462px]")} data-node-id="68:3019" data-name="ruta">
           <DesignBox style={designStyle("absolute inset-[-3.08%_-2.53%]")}>
-            <img alt="" style={designStyle("block max-w-none size-full")} src={imgRuta2} />
+            <DesignImage alt="" style={designStyle("block max-w-none size-full")} src={imgRuta2} />
           </DesignBox>
         </DesignBox>
         <DesignBox style={designStyle("absolute left-[354.63px] size-[20px] top-[463.19px]")} data-node-id="68:3020" data-name="plaza ocupada">
           <DesignBox style={designStyle("absolute inset-[-15%_-20%_-25%_-20%]")}>
-            <img alt="" style={designStyle("block max-w-none size-full")} src={imgPlazaOcupada} />
+            <DesignImage alt="" style={designStyle("block max-w-none size-full")} src={imgPlazaOcupada} />
           </DesignBox>
         </DesignBox>
         <DesignBox style={designStyle("absolute left-[288.7px] size-[20px] top-[520.88px]")} data-node-id="68:3021" data-name="plaza ocupada">
           <DesignBox style={designStyle("absolute inset-[-15%_-20%_-25%_-20%]")}>
-            <img alt="" style={designStyle("block max-w-none size-full")} src={imgPlazaOcupada} />
+            <DesignImage alt="" style={designStyle("block max-w-none size-full")} src={imgPlazaOcupada} />
           </DesignBox>
         </DesignBox>
         <DesignBox style={designStyle("absolute left-[306.5px] size-[80px] top-[467.8px]")} data-node-id="68:3022" data-name="halo">
-          <img alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgHalo} />
+          <DesignImage alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgHalo} />
         </DesignBox>
         <DesignBox style={designStyle("absolute bg-[var(--color-status-available,#34c759)] border-4 border-[var(--color-bg-surface,white)] border-solid drop-shadow-[0px_3px_5px_rgba(0,0,0,0.3)] left-[322.5px] rounded-[var(--radius-24,24px)] size-[48px] top-[483.8px]")} data-node-id="68:3023" data-name="tu plaza">
           <DesignBox style={designStyle("absolute left-[8px] size-[24px] top-[8px]")} data-node-id="68:3024" data-name="car">
-            <img alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgCar} />
+            <DesignImage alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgCar} />
           </DesignBox>
         </DesignBox>
         <DesignBox style={designStyle("absolute left-[11.5px] size-[70px] top-[227.2px]")} data-node-id="68:3025" data-name="precisión">
-          <img alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgPrecision} />
+          <DesignImage alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgPrecision} />
         </DesignBox>
         <DesignBox style={designStyle("absolute bg-[var(--color-bg-surface,white)] drop-shadow-[0px_2px_4px_rgba(0,0,0,0.3)] left-[27.5px] rounded-[19px] size-[38px] top-[243.2px]")} data-node-id="68:3026" data-name="tú">
           <DesignBox style={designStyle("absolute left-[9px] size-[20px] top-[9px]")} data-node-id="68:3027" data-name="location">
-            <img alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgLocation} />
+            <DesignImage alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgLocation} />
           </DesignBox>
         </DesignBox>
       </DesignBox>
       <DesignBox style={designStyle("absolute bg-[var(--color-text-primary,#1c1c1e)] drop-shadow-[0px_6px_10px_rgba(0,0,0,0.25)] h-[112px] left-[8px] rounded-[var(--radius-24,24px)] top-[56px] w-[377px]")} data-node-id="68:3028" data-name="indicación">
         <DesignBox style={designStyle("absolute left-[22px] size-[46px] top-[30px]")} data-node-id="68:3029" data-name="turn-right">
-          <img alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgTurnRight} />
+          <DesignImage alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgTurnRight} />
         </DesignBox>
         <DesignText style={designStyle("[word-break:break-word] absolute font-['Inter:Bold'] font-bold leading-[normal] left-[84px] not-italic text-[34px] text-[color:var(--color-text-inverse,white)] top-[18px] tracking-[-0.51px] whitespace-nowrap")} data-node-id="68:3030">
           150 m
@@ -738,10 +737,10 @@ export default function C21RutaAPlazaGranVia32() {
       </DesignBox>
       <DesignBox style={designStyle("absolute bg-[rgba(255,255,255,0.96)] drop-shadow-[0px_2px_5px_rgba(0,0,0,0.15)] left-[calc(75%+42.25px)] rounded-[var(--radius-20,20px)] size-[40px] top-[186px]")} data-node-id="68:3034" data-name="btn: centrar">
         <DesignBox style={designStyle("absolute left-[10px] size-[20px] top-[10px]")} data-node-id="68:3035" data-name="location">
-          <img alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgLocation} />
+          <DesignImage alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgLocation} />
         </DesignBox>
       </DesignBox>
-      <DesignBox style={designStyle("absolute bg-[var(--color-bg-surface,white)] drop-shadow-[0px_-4px_12px_rgba(0,0,0,0.14)] h-[304px] left-0 rounded-tl-[24px] rounded-tr-[24px] top-[548px] w-[393px]")} data-node-id="68:3036" data-name="hoja inferior">
+      <DesignBox style={designStyle("absolute bg-[var(--color-bg-surface,white)] drop-shadow-[0px_-4px_12px_rgba(0,0,0,0.14)] h-[224px] left-0 rounded-tl-[24px] rounded-tr-[24px] top-[628px] w-[393px]")} data-node-id="68:3036" data-name="hoja inferior">
         <DesignBox style={designStyle("absolute bg-[var(--color-border-default,#e5e5ea)] h-[5px] left-[178.5px] rounded-[3px] top-[8px] w-[36px]")} data-node-id="68:3037" data-name="grabber" />
         <DesignText style={designStyle("[word-break:break-word] absolute font-['Inter:Bold'] font-bold leading-[normal] left-[20px] not-italic text-[24px] text-[color:var(--color-text-primary,#1c1c1e)] top-[26px] tracking-[-0.36px] whitespace-nowrap")} data-node-id="68:3038">
           Llegas en 3 min
@@ -751,40 +750,16 @@ export default function C21RutaAPlazaGranVia32() {
         </DesignText>
         <DesignBox style={designStyle("absolute bg-[var(--color-status-available-bg,#e3f7e8)] content-stretch flex gap-[6px] h-[30px] items-center left-[301px] overflow-clip px-[var(--space-12,12px)] rounded-[15px] top-[30px]")} data-node-id="68:3040" data-name="chip: Libre">
           <DesignBox style={designStyle("relative shrink-0 size-[8px]")} data-node-id="68:3041" data-name="Ellipse">
-            <img alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgEllipse} />
+            <DesignImage alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgEllipse} />
           </DesignBox>
           <DesignText style={designStyle("[word-break:break-word] font-['Inter:Semi_Bold'] font-semibold leading-[normal] not-italic relative shrink-0 text-[14px] text-[color:var(--color-status-available-text,#1b6e32)] whitespace-nowrap")} data-node-id="68:3042">
             Libre
           </DesignText>
         </DesignBox>
-        <DesignText style={designStyle("[word-break:break-word] absolute font-['Inter:Semi_Bold'] font-semibold leading-[normal] left-[20px] not-italic text-[15px] text-[color:var(--color-text-secondary,#6e6e73)] top-[102px] whitespace-nowrap")} data-node-id="68:3043">
-          Elige ruta
+        <DesignText style={designStyle("[word-break:break-word] absolute font-['Inter:Semi_Bold'] font-semibold leading-[normal] left-[20px] not-italic text-[15px] text-[color:var(--color-text-secondary,#6e6e73)] top-[102px] w-[300px]")} data-node-id="68:3043">
+          Mejor ruta seleccionada
         </DesignText>
-        <DesignBox style={designStyle("absolute content-stretch cursor-pointer flex gap-[var(--space-8,8px)] h-[34px] items-center justify-end left-[233px] overflow-clip top-[94px] w-[140px]")} data-node-id="68:3044" data-name="btn: Cambiar ruta">
-          <DesignBox style={designStyle("relative shrink-0 size-[16px]")} data-node-id="68:3045" data-name="icon/swap">
-            <img alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgIconSwap} />
-          </DesignBox>
-          <DesignText style={designStyle("[word-break:break-word] font-['Inter:Semi_Bold'] font-semibold leading-[normal] not-italic relative shrink-0 text-[15px] text-[color:var(--color-action-primary,#0a3d91)] text-left whitespace-nowrap")} data-node-id="68:3046">
-            Cambiar ruta
-          </DesignText>
-        </DesignBox>
-        <DesignBox style={designStyle("[word-break:break-word] absolute bg-[var(--color-bg-selected,#e8f2ff)] border-2 border-[var(--color-brand-accent,#0a7cff)] border-solid h-[62px] leading-[normal] left-[20px] not-italic rounded-[var(--radius-14,14px)] top-[134px] w-[170px] whitespace-nowrap")} data-node-id="68:3047" data-name="btn: Rápida">
-          <DesignText style={designStyle("absolute font-['Inter:Semi_Bold'] font-semibold left-[12px] text-[16px] text-[color:var(--color-action-primary,#0a3d91)] top-[8px]")} data-node-id="68:3048">
-            Rápida
-          </DesignText>
-          <DesignText style={designStyle("absolute font-['Inter:Regular'] font-normal left-[12px] text-[13px] text-[color:var(--color-text-secondary,#6e6e73)] top-[32px]")} data-node-id="68:3049">
-            3 min · 0,6 km
-          </DesignText>
-        </DesignBox>
-        <DesignBox style={designStyle("[word-break:break-word] absolute bg-[var(--color-bg-canvas,#f2f2f7)] h-[62px] leading-[normal] left-[203px] not-italic rounded-[var(--radius-14,14px)] top-[134px] w-[170px] whitespace-nowrap")} data-node-id="68:3050" data-name="btn: Otra ruta">
-          <DesignText style={designStyle("absolute font-['Inter:Semi_Bold'] font-semibold left-[14px] text-[16px] text-[color:var(--color-text-primary,#1c1c1e)] top-[10px]")} data-node-id="68:3051">
-            Otra ruta
-          </DesignText>
-          <DesignText style={designStyle("absolute font-['Inter:Regular'] font-normal left-[14px] text-[13px] text-[color:var(--color-text-secondary,#6e6e73)] top-[34px]")} data-node-id="68:3052">
-            6 min · 1,0 km
-          </DesignText>
-        </DesignBox>
-        <ArcarBoton42 className="absolute bg-[var(--color-action-primary,#0a3d91)] content-stretch cursor-pointer flex gap-[var(--space-8,8px)] h-[52px] items-center justify-center left-[20px] overflow-clip rounded-[var(--radius-14,14px)] top-[212px] w-[353px]" />
+        <ArcarBoton42 className="absolute bg-[var(--color-action-primary,#0a3d91)] content-stretch cursor-pointer flex gap-[var(--space-8,8px)] h-[52px] items-center justify-center left-[20px] overflow-clip rounded-[var(--radius-14,14px)] top-[138px] w-[353px]" />
       </DesignBox>
       <IOsHomeIndicator className="absolute h-[34px] left-0 top-[818px] w-[393px]" />
       <IOsStatusBarOscura className="absolute h-[54px] left-0 top-0 w-[393px]" />

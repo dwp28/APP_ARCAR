@@ -1,8 +1,12 @@
 import { Redirect, useRouter } from 'expo-router';
 import { Asset } from 'expo-asset';
-import { CSSProperties, ReactNode, useEffect, useRef, useState } from 'react';
+import { CSSProperties, ReactNode, useState } from 'react';
 import { useParking } from '@/features/parking/context';
-import { Filters, getResults } from '@/features/parking/model';
+import { Filters, getResults, suggestionsFor } from '@/features/parking/model';
+import { favoriteIsSaved, getFavoritePlace } from '@/features/favorites/model';
+import { useDemoSession } from '@/features/session/context';
+import { clampMapView, initialMapView, MapInteraction } from './MapInteraction';
+import { Hit, Modal, PrototypeCanvas } from './controls';
 import { DesignOverrides } from './design-style';
 import Home from './generated/home';
 import Search from './generated/search';
@@ -22,65 +26,16 @@ import ErrorDesign from './generated/error';
 import Occupied from './generated/occupied';
 
 export type Screen = 'home' | 'search' | 'filters' | 'map' | 'favorites' | 'profile' | 'detail' | 'route' | 'confirmation';
-type HitProps = { label: string; x: number; y: number; w: number; h: number; action: () => void; pressed?: boolean };
-function Hit({ label, x, y, w, h, action, pressed }: HitProps) {
-  return <button type="button" className="prototype-hit" style={{ left: x, top: y, width: w, height: h }}
-    aria-label={label} aria-pressed={pressed} onClick={action} />;
-}
-function PrototypeCanvas({ children, screen }: { children: ReactNode; screen: Screen }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [ready, setReady] = useState(false);
-  const [failed, setFailed] = useState(false);
-  useEffect(() => {
-    const images = Array.from(ref.current?.querySelectorAll('img') ?? []);
-    const check = () => {
-      if (images.every(image => image.complete)) {
-        if (images.some(image => image.naturalWidth === 0)) setFailed(true);
-        else setReady(true);
-      }
-    };
-    images.forEach(image => { image.addEventListener('load', check); image.addEventListener('error', check); });
-    check();
-    return () => { images.forEach(image => { image.removeEventListener('load', check); image.removeEventListener('error', check); }); };
-  }, []);
-  return <div className="prototype-canvas" data-screen={screen}>
-    <div ref={ref} style={{ position: 'absolute', inset: 0, visibility: ready ? 'visible' : 'hidden' }} inert={!ready}>{children}</div>
-    {!ready && <div className="prototype-loading" role="status">{failed ? <><p>No se pudo cargar esta pantalla.</p><button onClick={() => window.location.reload()}>Volver a intentar</button></> : <><span className="prototype-spinner" /><p>Cargando App Arcar…</p></>}</div>}
-  </div>;
-}
-function Modal({ title, children, close }: { title: string; children: ReactNode; close: () => void }) {
-  const ref = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    const trigger = document.activeElement as HTMLElement | null;
-    ref.current?.focus();
-    return () => { trigger?.focus(); };
-  }, []);
-  return <div className="prototype-dialog-shade" onClick={close}>
-    <section role="dialog" aria-modal="true" aria-label={title} className="prototype-dialog"
-      onClick={event => event.stopPropagation()} onKeyDown={event => {
-        if (event.key === 'Escape') close();
-        if (event.key === 'Tab') {
-          const items = event.currentTarget.querySelectorAll<HTMLButtonElement>('button');
-          const first = items[0], last = items[items.length - 1];
-          if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
-          if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
-        }
-      }}>
-      <h2>{title}</h2><div>{children}</div><button ref={ref} onClick={close}>Cerrar</button>
-    </section>
-  </div>;
-}
 export function PrototypeScreen({ screen, id }: { screen: Screen; id?: string }) {
   const router = useRouter();
   const { state, dispatch } = useParking();
+  const { profile, setPhase } = useDemoSession();
   const [query, setQuery] = useState(state.destination);
   const [list, setList] = useState(false);
-  const routeAlternative = state.routeAlternative;
-  const setRouteAlternative = (alternative: boolean) => dispatch({ type: 'route-option', alternative });
+  const [mapView, setMapView] = useState(initialMapView);
   const [dialog, setDialog] = useState<{ title: string; body: ReactNode } | null>(null);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<Filters>({ ...state.filters, kind: state.filters.kind === 'all' ? 'street' : state.filters.kind, maxMinutes: state.filters.maxMinutes ?? 5, maxPrice: state.filters.maxPrice ?? 3 });
-  const [suggestion, setSuggestion] = useState(false);
   const results = getResults(state);
   const place = state.spaces.find(p => p.id === id);
   const street = place?.kind === 'street';
@@ -108,6 +63,7 @@ export function PrototypeScreen({ screen, id }: { screen: Screen; id?: string })
   let visual: ReactNode = null;
   if (screen === 'home') {
     visual = <Home />; tabs();
+    text['68:2297'] = 'Hola, ' + profile.name.split(' ')[0];
     hit('Buscar destino', 20, 190, 353, 44, () => go('/buscar'));
     hit('Usar mi ubicación', 20, 246, 353, 50, () => search('Calle Gran Vía, 32'));
     hit('Abrir mapa', 20, 312, 353, 170, () => go('/mapa'));
@@ -123,8 +79,14 @@ export function PrototypeScreen({ screen, id }: { screen: Screen; id?: string })
       onKeyDown={e => { if (e.key === 'Enter') search(); }} />);
     hit('Borrar destino', 277, 152, 36, 44, () => setQuery(''));
     hit('Abrir filtros', 325, 152, 48, 44, () => go('/filtros'));
-    ['Calle Gran Vía, 32', 'Gran Vía, 14', 'Plaza del Callao', 'Universidad · Av. Arapiles'].forEach((destination, i) =>
-      hit(destination, 20, 256 + 68 * i, 353, 68, () => search(destination)));
+    const suggestions = suggestionsFor(state, query);
+    controls.push(<div key="suggestions" className="prototype-search-results" role="group" aria-label="Destinos encontrados">
+      {suggestions.map(destination => <button key={destination.id} className="prototype-search-result" onClick={() => search(destination.id === 'casa' ? 'Calle Mayor, 10' : destination.title)}>
+        <span className="prototype-search-pin"><img alt="" width="20" height="20" src={Asset.fromModule(require('../../assets/prototype/ab6477f65e0753751947.svg')).uri} /></span>
+        <span><strong>{destination.title}</strong><small>{destination.address}</small></span><span aria-hidden="true">›</span>
+      </button>)}
+      {!suggestions.length && <p role="status">Sin coincidencias. Prueba con Gran Vía, Callao, Montera, una calle o un parking del catálogo.</p>}
+    </div>);
     primary('Buscar plazas cercanas', () => search());
     secondary('Ajustar filtros', () => { dispatch({ type: 'search', destination: query }); go('/filtros'); });
   }
@@ -168,16 +130,17 @@ export function PrototypeScreen({ screen, id }: { screen: Screen; id?: string })
       (['all', 'street', 'parking'] as const).forEach((kind, i) => hit(['Todas', 'Calle', 'Parking'][i], 20 + i * 117.66, 184, 117.66, 36, () => dispatch({ type: 'filters', filters: { ...state.filters, kind } })));
       // The result rows use the same measured geometry and original icons, with live catalogue data.
       controls.push(<div key="results" className="prototype-results" style={{ left: 20, top: 236, width: 353, height: 516 }}>
-        {results.map(p => <button key={p.id} className="prototype-result" onClick={() => select(p.id)} aria-label={p.name + ', ' + p.address}>
-          <span className="prototype-result-icon" style={{ background: p.kind === 'parking' ? '#0a7cff' : '#34c759' }}>{p.kind === 'parking' ? 'P' : <CarIcon />}</span>
+        {results.map(p => <button key={p.id} className="prototype-result" onClick={() => select(p.id)} aria-label={p.name + ', ' + p.address + ', ' + p.price}>
+          <span className="prototype-result-icon" style={{ background: '#34c759' }}><CarIcon /></span>
           <span className="prototype-result-title">{p.name}</span>
-          <span className="prototype-result-subtitle">{p.kind === 'parking' ? (p.id === 'parking-callao' ? '12' : '4') + ' libres · ' + p.price : p.address} · {p.minutes} min{p.kind === 'street' ? ' andando' : ''}</span>
-          {p.kind === 'street' && <span className="prototype-result-badge" style={p.availability === 'occupied' ? { background: '#ffe8e6', color: '#b42318' } : undefined}>{p.availability === 'available' ? 'Libre' : 'Ocupada'}</span>}
+          <span className="prototype-result-subtitle">{p.kind === 'parking' ? (p.id === 'parking-callao' ? '12' : '4') + ' libres · ' + p.price + ' · ' + p.minutes + ' min' : p.address + ' · ' + p.minutes + ' min\nZona ' + (p.id === 'alcala-15' ? 'verde' : 'azul') + ' · ' + p.price}</span>
+          <span className="prototype-result-badge" style={p.availability === 'occupied' ? { background: '#ffe8e6', color: '#b42318' } : undefined}>{p.availability === 'available' ? 'Libre' : 'Ocupada'}</span>
         </button>)}
       </div>);
     } else {
       tabs();
       visual = <MapDesign />;
+      styles['68:2452'] = { transform: `translate(${mapView.x}px, ${mapView.y}px) scale(${mapView.zoom})`, transformOrigin: '196.5px 426px' };
       const streetCount = results.filter(p => p.kind === 'street').length;
       text['68:2503'] = results.length + (results.length === 1 ? ' plaza cercana' : ' plazas cercanas');
       text['68:2504'] = streetCount + ' en calle · ' + (results.length - streetCount) + ' parkings · cerca de ti';
@@ -196,15 +159,18 @@ export function PrototypeScreen({ screen, id }: { screen: Screen; id?: string })
         { node: '68:2482', id: 'parking-callao', x: 228.1, y: 417.3 },
         { node: '68:2486', id: 'parking-carmen', x: 311.8, y: 477.75 },
       ];
+      const mapMarkers: ReactNode[] = [];
       markers.forEach(marker => {
         const p = results.find(p => p.id === marker.id);
-        if (p) hit(p.name + ', ' + p.address, marker.x - 5, marker.y - 5, 44, 44, () => select(p.id));
+        if (p) mapMarkers.push(<Hit key={p.id} label={p.name + ', ' + p.address} x={196.5 + (marker.x - 196.5) * mapView.zoom + mapView.x - 5} y={426 + (marker.y - 426) * mapView.zoom + mapView.y - 117} w={44} h={44} action={() => select(p.id)} />);
         else styles[marker.node] = { display: 'none' };
       });
+      controls.push(<MapInteraction key="map-gesture" view={mapView} change={setMapView}>{mapMarkers}</MapInteraction>);
+      controls.push(<div key="map-zoom" className="prototype-map-zoom"><button aria-label="Ampliar mapa" onClick={() => setMapView(clampMapView({ ...mapView, zoom: mapView.zoom + .15 }))}>+</button><button aria-label="Reducir mapa" onClick={() => setMapView(clampMapView({ ...mapView, zoom: mapView.zoom - .15 }))}>−</button></div>);
       // Occupied places are background context; available results remain interactive.
       if (state.filters.kind === 'parking') ['68:2478', '68:2479', '68:2480', '68:2481'].forEach(node => { styles[node] = { display: 'none' }; });
-      hit('Centrar mapa', 337, 172, 40, 44, () => info('Mapa centrado', 'Estás viendo la zona de demostración de Gran Vía, Madrid.'));
-      hit('Capas del mapa', 337, 128, 40, 44, () => info('Mapa', 'Mapa de calles del prototipo. El servicio de mapas en tiempo real se conectará en una fase posterior.'));
+      hit('Centrar mapa', 337, 128, 40, 44, () => setMapView(initialMapView));
+      hit('Capas del mapa', 337, 172, 40, 44, () => info('Mapa', 'Mapa de calles del prototipo. El servicio de mapas en tiempo real se conectará en una fase posterior.'));
     }
   }
   if (screen === 'detail' || screen === 'route' || screen === 'confirmation') {
@@ -214,13 +180,14 @@ export function PrototypeScreen({ screen, id }: { screen: Screen; id?: string })
       visual = street ? <Street /> : <Detail />;
       hit('Volver al mapa', 16, 56, 40, 40, () => go('/mapa'));
       hit('Favorito', 337, 56, 40, 40, favorite, saved);
-      if (saved) controls.push(<span key="saved-heart" aria-hidden="true" className="prototype-saved-heart">♥</span>);
+      controls.push(<img key="preload-heart" alt="" aria-hidden="true" style={{ display: 'none' }} src={Asset.fromModule(require('../../assets/prototype/cc14aadb8148956397d7.svg')).uri} />);
       const prefix = street ? '68:2981' : '68:2589';
       text[prefix] = place.address + ' · a ' + place.minutes + ' min andando';
       if (!street) text['68:2588'] = place.name;
       text[street ? '68:2987' : '68:2595'] = place.price;
+      if (street) text['68:2995'] = (place.id === 'alcala-15' ? 'Zona verde' : 'Zona azul') + ' de pago · ' + place.price;
       text[street ? '68:3011' : '68:2619'] = saved ? 'Guardado' : 'Guardar';
-      primary('Cómo llegar', () => {
+      primary('Iniciar recorrido', () => {
         if (place.availability !== 'available') { info('Plaza ocupada', 'Esta plaza ya no está libre. Vuelve al mapa para elegir otra.'); return; }
         if (place.availability === 'available') dispatch({ type: 'select', id: place.id });
         router.push({ pathname: '/ruta/[id]', params: { id: place.id } });
@@ -240,28 +207,19 @@ export function PrototypeScreen({ screen, id }: { screen: Screen; id?: string })
       } else {
         visual = street ? <StreetRoute /> : <RouteDesign />;
         text[street ? '68:3039' : '68:2672'] = (street ? '17:09 · 0,6 km · ' : '17:12 · 1,8 km · ') + (street ? place.address : place.name);
-        if (routeAlternative) {
-          text[street ? '68:3038' : '68:2671'] = street ? 'Llegas en 6 min' : 'Llegas en 9 min';
-          styles[street ? '68:3047' : '68:2680'] = { borderColor: '#e5e5ea', backgroundColor: '#f2f2f7' };
-          styles[street ? '68:3050' : '68:2683'] = { borderColor: '#0a7cff', borderWidth: 2, borderStyle: 'solid', backgroundColor: '#e8f2ff' };
-          text[street ? '68:3039' : '68:2672'] = (street ? '17:12 · 1,0 km · ' : '17:15 · 2,1 km · ') + (street ? place.address : place.name);
-        }
-        hit('Ruta rápida', 20, 682, 169, 62, () => setRouteAlternative(false), !routeAlternative);
-        hit('Otra ruta', 203, 682, 170, 62, () => setRouteAlternative(true), routeAlternative);
-        hit('Cambiar ruta', 255, 644, 118, 36, () => setRouteAlternative(!routeAlternative));
         hit('Opciones del trayecto', 337, 186, 40, 40, () => info('Trayecto de demostración',
-          <><p>Elige una alternativa o comprueba qué ocurre si la plaza deja de estar disponible.</p><button onClick={() => { dispatch({ type: 'occupy', id: place.id }); setDialog(null); }}>Simular plaza ocupada</button><button onClick={() => { go('/mapa'); setDialog(null); }}>Volver al mapa</button></>));
+          <><p>Comprueba qué ocurre si la plaza deja de estar disponible.</p><button onClick={() => { dispatch({ type: 'occupy', id: place.id }); setDialog(null); }}>Simular plaza ocupada</button><button onClick={() => { go('/mapa'); setDialog(null); }}>Volver al mapa</button></>));
         primary(street ? 'He aparcado' : 'He llegado', () => {
           if (state.selectedId !== place.id) dispatch({ type: 'select', id: place.id });
           dispatch({ type: 'confirm', id: place.id });
           router.replace({ pathname: '/confirmacion/[id]', params: { id: place.id } });
-        }, 760);
+        }, 766);
       }
     }
     if (screen === 'confirmation') {
       visual = street ? <StreetConfirmation /> : <Confirmation />;
       text[street ? '68:3063' : '68:2627'] = (street ? 'Plaza en calle · ' : place.name + ' · ') + place.address + '. Te quedan ' + place.minutes + ' min a pie hasta tu destino.';
-      text[street ? '68:3065' : '68:2629'] = (street ? routeAlternative ? 6 : 3 : routeAlternative ? 9 : 6) + ' min';
+      text[street ? '68:3065' : '68:2629'] = (street ? 3 : 6) + ' min';
       text['115:2776'] = saved ? 'Guardado en favoritos' : 'Guardar en favoritos';
       primary('Volver al inicio', () => go('/'));
       secondary(saved ? 'Quitar de favoritos' : 'Guardar en favoritos', favorite);
@@ -271,22 +229,26 @@ export function PrototypeScreen({ screen, id }: { screen: Screen; id?: string })
     visual = <Favorites />; tabs();
     hit('Editar favoritos', 295, 54, 78, 44, () => setEditing(!editing));
     text['68:2693'] = editing ? 'Hecho' : 'Editar';
-    hit('Casa', 20, 186, 353, 64, () => search('Calle Mayor, 10'));
-    hit('Trabajo', 20, 250, 353, 64, () => search('Calle Gran Vía, 32'));
-    // Casa and Trabajo are example destinations from the prototype; parking favorites are persisted.
-    const favorites = state.spaces.filter(p => state.favorites.includes(p.id));
-    controls.push(<div key="favorite-list" className="prototype-favorite-list">
-      {favorites.length ? favorites.map(p => <button key={p.id} className="prototype-favorite-row" onClick={() => editing ? dispatch({ type: 'favorite', id: p.id }) : select(p.id)}>
-        <span className="prototype-favorite-icon">{editing ? '−' : p.kind === 'parking' ? 'P' : '♥'}</span><span><strong>{p.kind === 'parking' ? p.name : p.address}</strong><small>{editing ? 'Pulsa para eliminar' : p.address}</small></span><span>›</span>
-      </button>) : <button className="prototype-favorite-row" onClick={() => go('/mapa')}><span className="prototype-favorite-icon">P</span><span><strong>Guarda tu primera plaza</strong><small>Encuéntrala en el mapa</small></span><span>›</span></button>}
+    const ids = [...state.favoriteData.destinations, ...state.favorites];
+    controls.push(<div key="favorite-list" className="prototype-favorites-saved">
+      {ids.map(favoriteId => { const item = getFavoritePlace(state, favoriteId); return item && <button key={favoriteId} className="prototype-favorite-row" onClick={() => editing ? dispatch({ type: 'favorite', id: favoriteId }) : router.push({ pathname: '/favorito/[id]', params: { id: favoriteId } })}>
+        <span className="prototype-favorite-icon" style={{ background: favoriteId === 'casa' ? '#34c759' : favoriteId === 'trabajo' ? '#ff9500' : '#0a7cff' }}>{editing ? '−' : favoriteId === 'trabajo' ? <img alt="" width="20" height="20" src={Asset.fromModule(require('../../assets/prototype/8efe1e8376353d0ca375.svg')).uri} /> : favoriteId === 'casa' ? <img alt="" width="20" height="20" src={Asset.fromModule(require('../../assets/prototype/eecaa0d5b4156d68b448.svg')).uri} /> : <CarIcon />}</span><span><strong>{item.name === 'Plaza en calle' ? item.address : item.name}</strong><small>{editing ? 'Pulsa para eliminar' : item.note || item.address}</small></span><span>›</span>
+      </button>; })}
+      {!state.favorites.length && <button className="prototype-favorite-row" onClick={() => go('/mapa')}><span className="prototype-favorite-icon">P</span><span><strong>Guarda tu primera plaza</strong><small>Encuéntrala en el mapa</small></span><span>›</span></button>}
     </div>);
-    hit('Añadir Universidad', 274, 456, 79, 36, () => { setSuggestion(true); info('Lugar añadido', 'Universidad queda disponible como destino en tus búsquedas recientes.'); });
+    const suggestion = favoriteIsSaved(state, 'universidad');
+    hit('Añadir Universidad', 274, 456, 79, 36, () => { if (!suggestion) dispatch({ type: 'favorite', id: 'universidad' }); });
     if (suggestion) text['68:2726'] = 'Añadido';
-    hit('Universidad', 20, 440, 250, 92, () => search('Universidad · Av. Arapiles'));
+    hit('Universidad', 20, 440, 250, 92, () => router.push({ pathname: '/favorito/[id]', params: { id: 'universidad' } }));
   }
   if (screen === 'profile') {
     visual = <Profile />; tabs();
-    hit('Datos del perfil', 20, 152, 353, 96, () => info('Perfil de demostración', 'Carlos Martín Jiménez · carlos.martin@email.com'));
+    text['115:2840'] = profile.name.split(' ').map(part => part[0]).slice(0, 2).join('');
+    text['115:2841'] = profile.name;
+    text['115:2842'] = profile.email;
+    styles['115:2841'] = { maxWidth: 220, overflow: 'hidden', textOverflow: 'ellipsis' };
+    styles['115:2842'] = { maxWidth: 220, overflow: 'hidden', textOverflow: 'ellipsis' };
+    hit('Datos del perfil', 20, 152, 353, 96, () => info('Perfil de demostración', profile.name + ' · ' + profile.email));
     ['Foto de perfil', 'Datos personales', 'Mi vehículo', 'Notificaciones'].forEach((label, i) =>
       hit(label, 20, 268 + i * 52, 353, 52, () => info(label, label === 'Mi vehículo' ? 'Vehículo de demostración · 1234 ABC.' : 'Este apartado muestra el perfil de ejemplo del prototipo. No se guardan datos personales ni se envían notificaciones.')));
     hit('Ayuda', 20, 496, 353, 52, () => info('Ayuda', 'Busca un destino, elige una plaza en el mapa o la lista y pulsa Cómo llegar. Al terminar, confirma que has aparcado.'));
@@ -295,11 +257,15 @@ export function PrototypeScreen({ screen, id }: { screen: Screen; id?: string })
       <button onClick={() => { dispatch({ type: 'scenario', scenario: 'empty' }); setDialog(null); go('/mapa'); }}>Probar búsqueda sin resultados</button>
       <button onClick={() => { dispatch({ type: 'reset' }); setDialog(null); go('/'); }}>Restablecer demostración</button>
     </>));
-    hit('Cerrar sesión', 20, 624, 353, 52, () => info('Sesión de demostración', 'No hay una cuenta conectada. Puedes restablecer los datos de ejemplo desde Ajustes.'));
+    hit('Cerrar sesión', 20, 620, 353, 52, () => { router.replace('/'); setPhase('login'); });
   }
   text['115:2645'] = state.destination;
   text['115:2493'] = state.destination;
-  return <DesignOverrides.Provider value={{ text, styles }}>
+  const imageSources = saved ? {
+    [Asset.fromModule(require('../../assets/prototype/6f982fa80d834757479a.svg')).uri]: Asset.fromModule(require('../../assets/prototype/cc14aadb8148956397d7.svg')).uri,
+    [Asset.fromModule(require('../../assets/prototype/59a7f015d0ce09e981d3.svg')).uri]: Asset.fromModule(require('../../assets/prototype/cc14aadb8148956397d7.svg')).uri,
+  } : undefined;
+  return <DesignOverrides.Provider value={{ text, styles, imageSources }}>
     <PrototypeCanvas screen={screen} key={[screen, id, screen === 'map' ? String(list) + state.scenario + (results.length === 0 ? 'empty' : '') : '', screen === 'route' ? place?.availability : ''].join(':')}>
       <h1 className="prototype-sr-only">{({ home: 'Inicio', search: 'Busca tu destino', filters: 'Filtros', map: state.scenario === 'error' ? 'No pudimos buscar' : results.length === 0 ? 'Sin resultados' : 'Plazas cercanas', favorites: 'Mis favoritos', profile: 'Perfil', detail: place?.name, route: place?.availability === 'occupied' ? 'La plaza se ha ocupado' : 'Recorrido', confirmation: street ? 'Has aparcado' : 'Has llegado' })[screen]}</h1>
       <div className="prototype-artwork" aria-hidden="true" inert>{visual}</div>

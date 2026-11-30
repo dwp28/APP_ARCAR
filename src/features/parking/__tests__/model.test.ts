@@ -45,14 +45,9 @@ describe('recorridos del catálogo de demostración', () => {
     expect(getResults(parkingReducer(state, { type: 'filters', filters: { ...state.filters, maxPrice: 2 } }))).toEqual([]);
     expect(getResults(initialState)).toHaveLength(12);
   });
-  test('ordena por precio o proximidad y conserva la ruta elegida al confirmar', () => {
+  test('ordena por precio o proximidad', () => {
     const cheap = getResults(parkingReducer(initialState, { type: 'filters', filters: { kind: 'parking', availableOnly: true, preference: 'cheap' } }));
     expect(cheap.map(p => p.id)).toEqual(['parking-callao', 'parking-luna', 'parking-carmen', 'parking-tudescos']);
-    let state = parkingReducer(initialState, { type: 'select', id: 'gran-via-32' });
-    state = parkingReducer(state, { type: 'route-option', alternative: true });
-    state = parkingReducer(state, { type: 'confirm', id: 'gran-via-32' });
-    expect(state.routeAlternative).toBe(true);
-    expect(parkingReducer(state, { type: 'select', id: 'parking-callao' }).routeAlternative).toBe(false);
     const near = getResults(parkingReducer(initialState, { type: 'filters', filters: { kind: 'all', availableOnly: true, preference: 'near' } }));
     expect(near[0].id).toBe('gran-via-32');
     expect(near.at(-1)?.id).toBe('parking-tudescos');

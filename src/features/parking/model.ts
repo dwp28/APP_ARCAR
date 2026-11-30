@@ -1,3 +1,5 @@
+import { emptyFavoriteData, FavoriteData, destinationPlaces } from '@/features/favorites/model';
+import { destinationScore, knownDestinations, normalizeSearch, SearchDestination, searchDestinations } from './search';
 export type ParkingKind = 'street' | 'parking';
 export type Availability = 'available' | 'occupied';
 export type Scenario = 'normal' | 'empty' | 'error';
@@ -9,12 +11,12 @@ export type Parking = {
 export type Filters = { kind: 'all' | ParkingKind; availableOnly: boolean; maxMinutes?: number; accessibleOnly?: boolean; maxPrice?: number; preference?: 'near' | 'fast' | 'cheap' };
 export type ParkingState = {
   destination: string; selectedId: string | null; completedId: string | null;
-  scenario: Scenario; filters: Filters; favorites: string[]; spaces: Parking[]; routeAlternative: boolean;
+  scenario: Scenario; filters: Filters; favorites: string[]; spaces: Parking[]; favoriteData: FavoriteData;
 };
 export const catalogue: Parking[] = [
   { id: 'gran-via-32', name: 'Plaza en calle', address: 'Gran Vía, 32', kind: 'street', latitude: 40.4201, longitude: -3.7036, price: '1,30 €/h', restrictions: 'Zona SER azul · máx. 4 h. Consulta la señalización.', minutes: 3, availability: 'available' },
   { id: 'parking-callao', name: 'Parking Gran Vía', address: 'Calle Gran Vía, 28', kind: 'parking', latitude: 40.4200, longitude: -3.7052, price: '2,50 €/h', restrictions: 'Abierto 24 h · vigilancia · acceso adaptado.', minutes: 5, availability: 'available', accessible: true },
-  { id: 'alcala-15', name: 'Plaza en calle', address: 'C/ Alcalá, 15', kind: 'street', latitude: 40.4183, longitude: -3.7013, price: '1,30 €/h', restrictions: 'Zona SER azul · máx. 4 h. Consulta la señalización.', minutes: 5, availability: 'available' },
+  { id: 'alcala-15', name: 'Plaza en calle', address: 'C/ Alcalá, 15', kind: 'street', latitude: 40.4183, longitude: -3.7013, price: '1,60 €/h', restrictions: 'Zona verde de pago · 1,60 €/h. Consulta la señalización.', minutes: 5, availability: 'available' },
   { id: 'parking-carmen', name: 'Parking del Carmen', address: 'Plaza del Carmen', kind: 'parking', latitude: 40.4194, longitude: -3.7032, price: '2,95 €/h', restrictions: 'Abierto 24 h · vigilancia · acceso adaptado.', minutes: 6, availability: 'available', accessible: true },
   { id: 'fuencarral-12', name: 'Plaza en calle', address: 'Calle de la Montera, 12', kind: 'street', latitude: 40.4215, longitude: -3.7014, price: '1,30 €/h', restrictions: 'Zona SER azul · máx. 4 h. Consulta la señalización.', minutes: 4, availability: 'available' },
   { id: 'ballesta-10', name: 'Plaza en calle', address: 'Calle de la Ballesta, 10', kind: 'street', latitude: 40.4222, longitude: -3.7037, price: '1,30 €/h', restrictions: 'Zona SER azul · máx. 4 h.', minutes: 4, availability: 'available' },
@@ -28,48 +30,64 @@ export const catalogue: Parking[] = [
 ];
 export const initialState: ParkingState = {
   destination: 'Calle Gran Vía, 32', selectedId: null, completedId: null, scenario: 'normal',
-  filters: { kind: 'all', availableOnly: true }, favorites: [], spaces: catalogue.map(p => ({ ...p })), routeAlternative: false,
+  filters: { kind: 'all', availableOnly: true }, favorites: [], spaces: catalogue.map(p => ({ ...p })), favoriteData: emptyFavoriteData(),
 };
 export type Action =
   | { type: 'search'; destination: string }
   | { type: 'scenario'; scenario: Scenario }
   | { type: 'filters'; filters: Filters }
   | { type: 'select'; id: string }
-  | { type: 'route-option'; alternative: boolean }
   | { type: 'occupy'; id: string }
   | { type: 'confirm'; id: string }
   | { type: 'favorite'; id: string }
-  | { type: 'hydrate'; favorites: string[] }
+  | { type: 'favorite-note'; id: string; note: string }
+  | { type: 'favorite-name'; id: string; name: string }
+  | { type: 'hydrate'; favorites: string[]; favoriteData?: FavoriteData }
   | { type: 'reset' };
 export function parkingReducer(state: ParkingState, action: Action): ParkingState {
   switch (action.type) {
     case 'search': return { ...state, destination: action.destination.trim(), selectedId: null, scenario: 'normal' };
     case 'scenario': return { ...state, scenario: action.scenario };
     case 'filters': return { ...state, filters: action.filters };
-    case 'select': return state.spaces.some(p => p.id === action.id && p.availability === 'available') ? { ...state, selectedId: action.id, completedId: null, routeAlternative: false } : state;
-    case 'route-option': return { ...state, routeAlternative: action.alternative };
+    case 'select': return state.spaces.some(p => p.id === action.id && p.availability === 'available') ? { ...state, selectedId: action.id, completedId: null } : state;
     case 'occupy': return { ...state, spaces: state.spaces.map(p => p.id === action.id ? { ...p, availability: 'occupied' } : p) };
     case 'confirm': {
       const space = state.spaces.find(p => p.id === action.id);
       if (state.selectedId !== action.id || space?.availability !== 'available') return state;
       return { ...state, completedId: action.id, spaces: state.spaces.map(p => p.id === action.id ? { ...p, availability: 'occupied' } : p) };
     }
-    case 'favorite': return { ...state, favorites: state.favorites.includes(action.id) ? state.favorites.filter(id => id !== action.id) : [...state.favorites, action.id] };
-    case 'hydrate': return { ...state, favorites: action.favorites.filter(id => catalogue.some(p => p.id === id)) };
-    case 'reset': return { ...initialState, filters: { ...initialState.filters }, spaces: catalogue.map(p => ({ ...p })) };
+    case 'favorite': {
+      if (destinationPlaces.some(p => p.id === action.id)) return { ...state, favoriteData: { ...state.favoriteData, destinations: state.favoriteData.destinations.includes(action.id) ? state.favoriteData.destinations.filter(id => id !== action.id) : [...state.favoriteData.destinations, action.id] } };
+      return catalogue.some(p => p.id === action.id) ? { ...state, favorites: state.favorites.includes(action.id) ? state.favorites.filter(id => id !== action.id) : [...state.favorites, action.id] } : state;
+    }
+    case 'favorite-note': return { ...state, favoriteData: { ...state.favoriteData, notes: { ...state.favoriteData.notes, [action.id]: action.note.slice(0, 1000) } } };
+    case 'favorite-name': return { ...state, favoriteData: { ...state.favoriteData, names: { ...state.favoriteData.names, [action.id]: action.name.trim().slice(0, 36) } } };
+    case 'hydrate': return { ...state, favorites: action.favorites.filter(id => catalogue.some(p => p.id === id)), favoriteData: action.favoriteData ?? emptyFavoriteData() };
+    case 'reset': return { ...initialState, filters: { ...initialState.filters }, spaces: catalogue.map(p => ({ ...p })), favoriteData: emptyFavoriteData() };
   }
 }
-const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+export function suggestionsFor(state: ParkingState, query: string, limit = 4) {
+  const destinations: SearchDestination[] = [...knownDestinations, ...state.spaces.map(p => ({ id: p.id, title: p.kind === 'parking' ? p.name : p.address, address: p.kind === 'parking' ? p.address : 'Madrid · ' + p.minutes + ' min', aliases: [p.address, p.name] }))];
+  const seen = new Set<string>();
+  const unique = destinations.filter(destination => { const key = normalizeSearch(destination.title).replace(/^(calle|c) /, ''); if (seen.has(key)) return false; seen.add(key); return true; });
+  return searchDestinations(query, unique, limit);
+}
 export function getResults(state: ParkingState): Parking[] {
   if (state.scenario !== 'normal') return [];
-  if (!/gran via|callao|madrid|fuencarral|montera|alcala|carmen|mayor|universidad|arapiles/.test(normalize(state.destination))) return [];
+  const category = normalizeSearch(state.destination);
+  const parkingCategory = /^(parking[s]?|aparcamiento[s]?|park|garaje[s]?)$/.test(category);
+  const streetCategory = /^(calle[s]?|zona[s]? azul|zona[s]? verde)$/.test(category);
+  if (!parkingCategory && !streetCategory && !suggestionsFor(state, state.destination).length) return [];
+  if (!category) return [];
   const price = (p: Parking) => parseFloat(p.price.replace(',', '.'));
   const results = state.spaces.filter(p => (state.filters.kind === 'all' || state.filters.kind === p.kind)
+    && (!parkingCategory || p.kind === 'parking') && (!streetCategory || p.kind === 'street')
     && (!state.filters.availableOnly || p.availability === 'available')
     && (!state.filters.maxMinutes || p.minutes <= state.filters.maxMinutes)
     && (!state.filters.accessibleOnly || p.accessible)
     && (!state.filters.maxPrice || price(p) <= state.filters.maxPrice));
   if (state.filters.preference === 'cheap') results.sort((a, b) => price(a) - price(b));
   if (state.filters.preference === 'near' || state.filters.preference === 'fast') results.sort((a, b) => a.minutes - b.minutes);
+  if (!state.filters.preference && !parkingCategory && !streetCategory && !knownDestinations.some(d => destinationScore(category, d) >= 60)) results.sort((a, b) => destinationScore(category, { id: b.id, title: b.address, address: b.name }) - destinationScore(category, { id: a.id, title: a.address, address: a.name }));
   return results;
 }

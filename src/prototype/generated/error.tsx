@@ -1,6 +1,6 @@
 // Geometry, typography and assets adapted from the team's Figma prototype.
 import { Asset } from 'expo-asset';
-import { designStyle, DesignText, DesignBox } from '../design-style';
+import { designStyle, DesignText, DesignBox, DesignImage } from '../design-style';
 
 const imgWifi = Asset.fromModule(require("../../../assets/prototype/817866a3f3589a23e6f1.svg")).uri;
 const imgIconMagnifier = Asset.fromModule(require("../../../assets/prototype/15defce5dd37483d01bd.svg")).uri;
@@ -35,7 +35,7 @@ function IOsStatusBarOscura({
       <DesignBox style={designStyle("absolute bg-black h-[9px] left-[305.2px] rounded-[1px] top-[23.5px] w-[3px]")} data-node-id="3:41" data-name="Rectangle" />
       <DesignBox style={designStyle("absolute bg-black h-[11.5px] left-[309.8px] rounded-[1px] top-[21px] w-[3px]")} data-node-id="3:42" data-name="Rectangle" />
       <DesignBox style={designStyle("absolute h-[12px] left-[317px] top-[21px] w-[17px]")} data-node-id="3:43" data-name="wifi">
-        <img alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgWifi} />
+        <DesignImage alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgWifi} />
       </DesignBox>
       <DesignBox style={designStyle("absolute border border-[rgba(0,0,0,0.4)] border-solid h-[12px] left-[339px] rounded-[3.5px] top-[20.5px] w-[25px]")} data-node-id="3:45" data-name="Rectangle" />
       <DesignBox style={designStyle("absolute bg-black h-[8px] left-[341px] rounded-[2px] top-[22.5px] w-[21px]")} data-node-id="3:46" data-name="Rectangle" />
@@ -61,13 +61,13 @@ function ArcarCampo13({
 }: ArcarCampo13Props) {
   return <DesignBox style={designStyle(className || "bg-[#e3e3e8] content-stretch flex gap-[var(--space-8,8px)] h-[44px] items-center overflow-clip px-[var(--space-12,12px)] relative rounded-[var(--radius-12,12px)] w-[293px]")} data-node-id="115:2499" data-name="Arcar/Campo/13">
       <DesignBox style={designStyle("relative shrink-0 size-[18px]")} data-node-id="115:2492" data-name="icon/magnifier">
-        <img alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgIconMagnifier} />
+        <DesignImage alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgIconMagnifier} />
       </DesignBox>
       <DesignText style={designStyle("[word-break:break-word] flex-[1_0_0] font-['Inter:Regular'] font-normal leading-[normal] min-w-px not-italic relative text-[17px] text-[color:var(--color-text-primary,#1c1c1e)]")} data-node-id="115:2493">
         {texto1}
       </DesignText>
       <DesignBox style={designStyle("relative shrink-0 size-[18px]")} data-node-id="115:2494" data-name="icon/xmark-fill">
-        <img alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgIconXmarkFill} />
+        <DesignImage alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgIconXmarkFill} />
       </DesignBox>
     </DesignBox>;
 }
@@ -75,7 +75,7 @@ export default function B22ErrorDeBusqueda() {
   return <DesignBox style={designStyle("bg-[var(--color-bg-surface,white)] relative size-full")} data-node-id="148:2556" data-name="B2.2 · Error de búsqueda">
       <DesignBox style={designStyle("absolute content-stretch cursor-pointer flex gap-[var(--space-4,4px)] h-[44px] items-center left-[6px] overflow-clip px-[var(--space-8,8px)] top-[54px]")} data-node-id="148:2557" data-name="back">
         <DesignBox style={designStyle("relative shrink-0 size-[22px]")} data-node-id="148:2558" data-name="icon/chev-left">
-          <img alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgIconChevLeft} />
+          <DesignImage alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgIconChevLeft} />
         </DesignBox>
         <DesignText style={designStyle("[word-break:break-word] font-['Inter:Regular'] font-normal leading-[normal] not-italic relative shrink-0 text-[17px] text-[color:var(--color-action-primary,#0a3d91)] text-left whitespace-nowrap")} data-node-id="148:2559">
           Inicio
