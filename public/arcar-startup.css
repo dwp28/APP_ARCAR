@@ -1,0 +1,38 @@
+html, body, #root { height: 100%; margin: 0; }
+.arcar-startup-frame {
+  height: 100dvh;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at 50% 36%, #f8f9fb, #d9dee6);
+}
+.arcar-startup {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: #f7faff;
+  color: #53647b;
+  font: 14px system-ui, sans-serif;
+}
+.arcar-startup-frame .arcar-startup {
+  width: min(393px, calc(100vw - 46px), calc(45dvh - 30px));
+  height: auto;
+  aspect-ratio: 393 / 852;
+  border: 10px solid #17191d;
+  border-radius: 12% / 5.5%;
+  box-shadow: 0 15px 44px #18233830;
+}
+.arcar-startup strong { color: #102847; font-size: 25px; letter-spacing: -.5px; }
+.arcar-startup-spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid #d6e5fa;
+  border-top-color: #0a7cff;
+  border-radius: 50%;
+  margin-top: 12px;
+  animation: arcar-startup-spin 720ms linear infinite;
+}
+@keyframes arcar-startup-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .arcar-startup-spinner { animation: none; } }

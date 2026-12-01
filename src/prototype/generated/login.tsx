@@ -8,7 +8,6 @@ const imgIconApple = Asset.fromModule(require("../../../assets/prototype/99ae37c
 const imgIconLock = Asset.fromModule(require("../../../assets/prototype/91a367b9d04c9edc081f.svg")).uri;
 const imgIconEye = Asset.fromModule(require("../../../assets/prototype/b54ebc3d6e87d39009a6.svg")).uri;
 const imgIconMail = Asset.fromModule(require("../../../assets/prototype/f8008b6d8349fa98232c.svg")).uri;
-const imgEllipse = Asset.fromModule(require("../../../assets/prototype/a1789c3240312087553c.svg")).uri;
 function IOsStatusBarOscura({
   className
 }: {
@@ -127,19 +126,7 @@ function ArcarCampo01({
 }
 export default function A2LogIn() {
   return <DesignBox style={designStyle("bg-[var(--color-bg-surface,white)] relative size-full")} data-node-id="68:2089" data-name="A2 · Log in">
-      <DesignBox style={{
-      ...designStyle("absolute left-[24px] rounded-[13.5px] size-[60px] top-[82px]"),
-      ...{
-        backgroundImage: "linear-gradient(135deg, rgb(61, 155, 255) 14.286%, rgb(0, 80, 214) 85.714%)"
-      }
-    }} data-node-id="68:2090" data-name="App icon">
-        <DesignBox style={designStyle("-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Inter:Bold'] font-bold justify-center leading-[0] left-[30px] not-italic size-[60px] text-[9px] text-[color:var(--color-text-inverse,white)] text-center top-[30px]")} data-node-id="I68:2090;3:350">
-          <DesignText style={designStyle("leading-[normal]")}>P</DesignText>
-        </DesignBox>
-        <DesignBox style={designStyle("absolute left-[39px] size-[12px] top-[11px]")} data-node-id="I68:2090;3:351" data-name="Ellipse">
-          <DesignImage alt="" style={designStyle("absolute block inset-0 max-w-none size-full")} src={imgEllipse} />
-        </DesignBox>
-      </DesignBox>
+      <DesignImage alt="" style={designStyle("absolute left-[24px] size-[60px] top-[82px]")} src="/arcar-icon.svg" data-node-id="68:2090" />
       <DesignText style={designStyle("[word-break:break-word] absolute font-['Inter:Bold'] font-bold leading-[normal] left-[24px] not-italic text-[32px] text-[color:var(--color-text-primary,#1c1c1e)] top-[158px] tracking-[-0.48px] whitespace-nowrap")} data-node-id="68:2091">
         Bienvenido de nuevo
       </DesignText>

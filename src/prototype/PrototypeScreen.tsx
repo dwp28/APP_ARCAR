@@ -2,10 +2,11 @@ import { Redirect, useRouter } from 'expo-router';
 import { Asset } from 'expo-asset';
 import { CSSProperties, ReactNode, useState } from 'react';
 import { useParking } from '@/features/parking/context';
-import { Filters, getResults, suggestionsFor } from '@/features/parking/model';
+import { Filters, getResults, Parking, ParkingKind, suggestionsFor } from '@/features/parking/model';
 import { favoriteIsSaved, getFavoritePlace } from '@/features/favorites/model';
 import { useDemoSession } from '@/features/session/context';
-import { clampMapView, initialMapView, MapInteraction } from './MapInteraction';
+import { initialMapView, mapArtworkStyle, MapInteraction, MapView, mapViewport, projectMapPoint, zoomMap } from './MapInteraction';
+import { RouteProgress } from './RouteProgress';
 import { Hit, Modal, PrototypeCanvas } from './controls';
 import { DesignOverrides } from './design-style';
 import Home from './generated/home';
@@ -26,13 +27,35 @@ import ErrorDesign from './generated/error';
 import Occupied from './generated/occupied';
 
 export type Screen = 'home' | 'search' | 'filters' | 'map' | 'favorites' | 'profile' | 'detail' | 'route' | 'confirmation';
+
+const mapPins: Record<string, { x: number; y: number }> = {
+  'gran-via-32': { x: 123.65, y: 388.8 },
+  'alcala-15': { x: 225.95, y: 374.85 },
+  'fuencarral-12': { x: 196.5, y: 472.5 },
+  'ballesta-10': { x: 98.85, y: 450.8 },
+  'desengano-8': { x: 301.9, y: 410.5 },
+  'silva-12': { x: 320.5, y: 351.6 },
+  'barco-16': { x: 69.4, y: 410.5 },
+  'valverde-5': { x: 168.6, y: 498 },
+  'parking-callao': { x: 246.1, y: 435.3 },
+  'parking-carmen': { x: 329.8, y: 495.75 },
+  'parking-luna': { x: 236, y: 308 },
+  'parking-tudescos': { x: 139, y: 325 },
+  'barco-8': { x: 60, y: 449 },
+};
+
+const staticMapPins = [
+  '2454', '2457', '2460', '2463', '2466', '2469', '2472', '2475',
+  '2478', '2479', '2480', '2481', '2482', '2484', '2486', '2488', '2490', '2491',
+];
+
 export function PrototypeScreen({ screen, id }: { screen: Screen; id?: string }) {
   const router = useRouter();
   const { state, dispatch } = useParking();
   const { profile, setPhase } = useDemoSession();
   const [query, setQuery] = useState(state.destination);
   const [list, setList] = useState(false);
-  const [mapView, setMapView] = useState(initialMapView);
+  const [savedMapView, setSavedMapView] = useState(initialMapView);
   const [dialog, setDialog] = useState<{ title: string; body: ReactNode } | null>(null);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<Filters>({ ...state.filters, kind: state.filters.kind === 'all' ? 'street' : state.filters.kind, maxMinutes: state.filters.maxMinutes ?? 5, maxPrice: state.filters.maxPrice ?? 3 });
@@ -128,10 +151,9 @@ export function PrototypeScreen({ screen, id }: { screen: Screen; id?: string })
       text['68:2528'] = state.destination;
       styles['68:2530'] = { left: 2 + (state.filters.kind === 'street' ? 116.33 : state.filters.kind === 'parking' ? 232.66 : 0) };
       (['all', 'street', 'parking'] as const).forEach((kind, i) => hit(['Todas', 'Calle', 'Parking'][i], 20 + i * 117.66, 184, 117.66, 36, () => dispatch({ type: 'filters', filters: { ...state.filters, kind } })));
-      // The result rows use the same measured geometry and original icons, with live catalogue data.
       controls.push(<div key="results" className="prototype-results" style={{ left: 20, top: 236, width: 353, height: 516 }}>
         {results.map(p => <button key={p.id} className="prototype-result" onClick={() => select(p.id)} aria-label={p.name + ', ' + p.address + ', ' + p.price}>
-          <span className="prototype-result-icon" style={{ background: '#34c759' }}><CarIcon /></span>
+          <span className="prototype-result-icon" data-kind={p.kind}><PlaceIcon kind={p.kind} /></span>
           <span className="prototype-result-title">{p.name}</span>
           <span className="prototype-result-subtitle">{p.kind === 'parking' ? (p.id === 'parking-callao' ? '12' : '4') + ' libres · ' + p.price + ' · ' + p.minutes + ' min' : p.address + ' · ' + p.minutes + ' min\nZona ' + (p.id === 'alcala-15' ? 'verde' : 'azul') + ' · ' + p.price}</span>
           <span className="prototype-result-badge" style={p.availability === 'occupied' ? { background: '#ffe8e6', color: '#b42318' } : undefined}>{p.availability === 'available' ? 'Libre' : 'Ocupada'}</span>
@@ -140,36 +162,13 @@ export function PrototypeScreen({ screen, id }: { screen: Screen; id?: string })
     } else {
       tabs();
       visual = <MapDesign />;
-      styles['68:2452'] = { transform: `translate(${mapView.x}px, ${mapView.y}px) scale(${mapView.zoom})`, transformOrigin: '196.5px 426px' };
+      styles['68:2453'] = mapArtworkStyle;
+      staticMapPins.forEach(node => { styles['68:' + node] = { display: 'none' }; });
       const streetCount = results.filter(p => p.kind === 'street').length;
       text['68:2503'] = results.length + (results.length === 1 ? ' plaza cercana' : ' plazas cercanas');
       text['68:2504'] = streetCount + ' en calle · ' + (results.length - streetCount) + ' parkings · cerca de ti';
       hit('Cambiar destino', 16, 62, 305, 50, () => go('/buscar'));
       hit('Filtros del mapa', 327, 62, 50, 50, () => go('/filtros'));
-      primary('Ver lista de plazas', () => setList(true), 668);
-      const markers = [
-        { node: '68:2454', id: 'gran-via-32', x: 108.65, y: 373.8 },
-        { node: '68:2457', id: 'alcala-15', x: 210.95, y: 359.85 },
-        { node: '68:2460', id: 'fuencarral-12', x: 181.5, y: 457.5 },
-        { node: '68:2463', id: 'ballesta-10', x: 83.85, y: 435.8 },
-        { node: '68:2466', id: 'desengano-8', x: 286.9, y: 395.5 },
-        { node: '68:2469', id: 'silva-12', x: 305.5, y: 336.6 },
-        { node: '68:2472', id: 'barco-16', x: 54.4, y: 395.5 },
-        { node: '68:2475', id: 'valverde-5', x: 153.6, y: 500.9 },
-        { node: '68:2482', id: 'parking-callao', x: 228.1, y: 417.3 },
-        { node: '68:2486', id: 'parking-carmen', x: 311.8, y: 477.75 },
-      ];
-      const mapMarkers: ReactNode[] = [];
-      markers.forEach(marker => {
-        const p = results.find(p => p.id === marker.id);
-        if (p) mapMarkers.push(<Hit key={p.id} label={p.name + ', ' + p.address} x={196.5 + (marker.x - 196.5) * mapView.zoom + mapView.x - 5} y={426 + (marker.y - 426) * mapView.zoom + mapView.y - 117} w={44} h={44} action={() => select(p.id)} />);
-        else styles[marker.node] = { display: 'none' };
-      });
-      controls.push(<MapInteraction key="map-gesture" view={mapView} change={setMapView}>{mapMarkers}</MapInteraction>);
-      controls.push(<div key="map-zoom" className="prototype-map-zoom"><button aria-label="Ampliar mapa" onClick={() => setMapView(clampMapView({ ...mapView, zoom: mapView.zoom + .15 }))}>+</button><button aria-label="Reducir mapa" onClick={() => setMapView(clampMapView({ ...mapView, zoom: mapView.zoom - .15 }))}>−</button></div>);
-      // Occupied places are background context; available results remain interactive.
-      if (state.filters.kind === 'parking') ['68:2478', '68:2479', '68:2480', '68:2481'].forEach(node => { styles[node] = { display: 'none' }; });
-      hit('Centrar mapa', 337, 128, 40, 44, () => setMapView(initialMapView));
       hit('Capas del mapa', 337, 172, 40, 44, () => info('Mapa', 'Mapa de calles del prototipo. El servicio de mapas en tiempo real se conectará en una fase posterior.'));
     }
   }
@@ -207,6 +206,8 @@ export function PrototypeScreen({ screen, id }: { screen: Screen; id?: string })
       } else {
         visual = street ? <StreetRoute /> : <RouteDesign />;
         text[street ? '68:3039' : '68:2672'] = (street ? '17:09 · 0,6 km · ' : '17:12 · 1,8 km · ') + (street ? place.address : place.name);
+        for (const node of street ? ['3025', '3026'] : ['2657', '2658']) styles['68:' + node] = { display: 'none' };
+        controls.push(<RouteProgress key={place.id} kind={place.kind} />);
         hit('Opciones del trayecto', 337, 186, 40, 40, () => info('Trayecto de demostración',
           <><p>Comprueba qué ocurre si la plaza deja de estar disponible.</p><button onClick={() => { dispatch({ type: 'occupy', id: place.id }); setDialog(null); }}>Simular plaza ocupada</button><button onClick={() => { go('/mapa'); setDialog(null); }}>Volver al mapa</button></>));
         primary(street ? 'He aparcado' : 'He llegado', () => {
@@ -265,15 +266,59 @@ export function PrototypeScreen({ screen, id }: { screen: Screen; id?: string })
     [Asset.fromModule(require('../../assets/prototype/6f982fa80d834757479a.svg')).uri]: Asset.fromModule(require('../../assets/prototype/cc14aadb8148956397d7.svg')).uri,
     [Asset.fromModule(require('../../assets/prototype/59a7f015d0ce09e981d3.svg')).uri]: Asset.fromModule(require('../../assets/prototype/cc14aadb8148956397d7.svg')).uri,
   } : undefined;
+  const artwork = <div className="prototype-artwork" aria-hidden="true" inert>{visual}</div>;
+  const showMap = screen === 'map' && !list && results.length > 0;
   return <DesignOverrides.Provider value={{ text, styles, imageSources }}>
     <PrototypeCanvas screen={screen} key={[screen, id, screen === 'map' ? String(list) + state.scenario + (results.length === 0 ? 'empty' : '') : '', screen === 'route' ? place?.availability : ''].join(':')}>
       <h1 className="prototype-sr-only">{({ home: 'Inicio', search: 'Busca tu destino', filters: 'Filtros', map: state.scenario === 'error' ? 'No pudimos buscar' : results.length === 0 ? 'Sin resultados' : 'Plazas cercanas', favorites: 'Mis favoritos', profile: 'Perfil', detail: place?.name, route: place?.availability === 'occupied' ? 'La plaza se ha ocupado' : 'Recorrido', confirmation: street ? 'Has aparcado' : 'Has llegado' })[screen]}</h1>
-      <div className="prototype-artwork" aria-hidden="true" inert>{visual}</div>
+      {showMap ? <ParkingMapScene spaces={results} savedView={savedMapView} select={select} showList={view => {
+        setSavedMapView(view);
+        setList(true);
+      }}>{artwork}</ParkingMapScene> : artwork}
       {controls}
       {dialog && <Modal title={dialog.title} close={() => setDialog(null)}>{dialog.body}</Modal>}
     </PrototypeCanvas>
   </DesignOverrides.Provider>;
 }
+function ParkingMapScene({ children, spaces, savedView, select, showList }: {
+  children: ReactNode;
+  spaces: Parking[];
+  savedView: MapView;
+  select: (id: string) => void;
+  showList: (view: MapView) => void;
+}) {
+  const [view, setView] = useState(savedView);
+  const location = projectMapPoint({ x: 159.3, y: 419.8 }, view);
+  const camera = { '--map-x': `${view.x}px`, '--map-y': `${view.y}px`, '--map-zoom': view.zoom } as CSSProperties;
+
+  return <div className="prototype-map-scene" style={camera}>
+    {children}
+    <MapInteraction change={setView}>
+      <span className="prototype-map-location" aria-hidden="true" style={{ left: location.x, top: location.y - mapViewport.top }} />
+      {spaces.map(place => {
+        const point = mapPins[place.id];
+        if (!point) return null;
+        const { x, y } = projectMapPoint(point, view);
+        if (x < 0 || x > mapViewport.width || y < mapViewport.top || y > mapViewport.bottom) return null;
+        const occupied = place.availability === 'occupied';
+        return <button key={place.id} type="button" className="prototype-map-pin" data-kind={place.kind}
+          data-occupied={occupied} style={{ left: x, top: y - mapViewport.top }}
+          aria-label={place.name + ', ' + place.address + (occupied ? ', ocupada' : '')} onClick={() => select(place.id)}>
+          <span className="prototype-map-pin-icon"><PlaceIcon kind={place.kind} /></span>
+        </button>;
+      })}
+    </MapInteraction>
+    <div className="prototype-map-zoom">
+      <button aria-label="Ampliar mapa" onClick={() => setView(current => zoomMap(current, current.zoom + .2))}>+</button>
+      <button aria-label="Reducir mapa" onClick={() => setView(current => zoomMap(current, current.zoom - .2))}>−</button>
+    </div>
+    <Hit label="Centrar mapa" x={337} y={128} w={40} h={44} action={() => setView(initialMapView)} />
+    <Hit label="Ver lista de plazas" x={20} y={668} w={353} h={52} action={() => showList(view)} />
+  </div>;
+}
 function CarIcon() {
   return <img width="27" height="27" alt="" src={Asset.fromModule(require('../../assets/prototype/2a3ae0fdd8b402b46284.svg')).uri} />;
+}
+function PlaceIcon({ kind }: { kind: ParkingKind }) {
+  return kind === 'parking' ? <span aria-hidden="true">P</span> : <CarIcon />;
 }

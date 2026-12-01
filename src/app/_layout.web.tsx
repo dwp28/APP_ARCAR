@@ -11,6 +11,11 @@ import { AuthGate } from '@/prototype/AuthFlow';
 
 export default function WebLayout() {
   const [loaded, error] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold });
-  if (!loaded && !error) return null;
+  if (!loaded && !error) return <PhoneStage><div className="arcar-startup" role="status">
+    <img width="72" height="72" src="/arcar-icon.svg" alt="" />
+    <strong>App Arcar</strong>
+    <span className="arcar-startup-spinner" aria-hidden="true" />
+    <span>Cargando…</span>
+  </div></PhoneStage>;
   return <DemoSessionProvider><ParkingProvider><PhoneStage><AuthGate><Slot /></AuthGate></PhoneStage></ParkingProvider></DemoSessionProvider>;
 }
