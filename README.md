@@ -1,5 +1,9 @@
 # App Arcar
 
+[**Abrir App Arcar en el navegador**](https://app-arcar.vercel.app)
+
+Pulsa **Iniciar sesión** con los datos de ejemplo para probar la búsqueda, el mapa y los favoritos. Pulsa **Crear cuenta** para recorrer el registro y la presentación.
+
 App móvil del Equipo 3 para la asignatura Metodologías Ágiles para la Gestión de Proyectos.
 
 App Arcar permite consultar plazas de aparcamiento cerca de un destino, comparar sus datos y seguir un recorrido hasta la plaza elegida. El primer incremento utilizará un catálogo de demostración de Madrid con disponibilidad, precios e indicaciones simulados.
