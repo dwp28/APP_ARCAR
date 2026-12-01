@@ -1,5 +1,6 @@
 // Geometry, typography and assets adapted from the team's Figma prototype.
 import { Asset } from 'expo-asset';
+import type { ReactNode } from 'react';
 import { designStyle, DesignText, DesignBox, DesignImage } from '../design-style';
 
 const imgWifi = Asset.fromModule(require("../../../assets/prototype/817866a3f3589a23e6f1.svg")).uri;
@@ -18,8 +19,6 @@ const imgVector9 = Asset.fromModule(require("../../../assets/prototype/c5d01f01a
 const imgVector10 = Asset.fromModule(require("../../../assets/prototype/d54b47b8499d78e2062f.svg")).uri;
 const imgVector11 = Asset.fromModule(require("../../../assets/prototype/6df4b21c69d7fd639281.svg")).uri;
 const imgVector12 = Asset.fromModule(require("../../../assets/prototype/47a20bba5149f44710d6.svg")).uri;
-const imgRuta = Asset.fromModule(require("../../../assets/prototype/79629dc5d23cc0430186.svg")).uri;
-const imgRuta1 = Asset.fromModule(require("../../../assets/prototype/59d2a71951f226783a62.svg")).uri;
 const imgRuta2 = Asset.fromModule(require("../../../assets/prototype/756670127ad04f408af3.svg")).uri;
 const imgPlazaLibre = Asset.fromModule(require("../../../assets/prototype/1a931e5ac290c73ca5d2.svg")).uri;
 const imgCar = Asset.fromModule(require("../../../assets/prototype/3f691004fd7daed9890c.svg")).uri;
@@ -77,7 +76,7 @@ function ArcarBoton26({
       </DesignText>
     </DesignBox>;
 }
-export default function C2MapaRuta() {
+export default function C2MapaRuta({ routeLine }: { routeLine: ReactNode }) {
   return <DesignBox style={designStyle("bg-[var(--color-bg-surface,white)] relative size-full")} data-node-id="68:2642" data-name="C2 · Mapa ruta">
       <DesignBox style={designStyle("absolute bg-[#f2f1ee] h-[852px] left-0 overflow-clip top-0 w-[393px]")} data-node-id="68:2643" data-name="mapa">
         <DesignBox style={designStyle("absolute left-[-507.8px] overflow-clip size-[1560px] top-[-325.4px]")} data-node-id="68:2644" data-name="Mapa/Madrid Centro (OSM)">
@@ -678,21 +677,12 @@ export default function C2MapaRuta() {
             </DesignBox>
           </DesignBox>
         </DesignBox>
-        <DesignBox style={designStyle("absolute h-[219.7px] left-[21.3px] top-[255.7px] w-[322.4px]")} data-node-id="68:2645" data-name="ruta">
-          <DesignBox style={designStyle("absolute inset-[-3.41%_-2.33%]")}>
-            <DesignImage alt="" style={designStyle("block max-w-none size-full")} src={imgRuta} />
-          </DesignBox>
-        </DesignBox>
-        <DesignBox style={designStyle("absolute h-[219.7px] left-[21.3px] top-[255.7px] w-[322.4px]")} data-node-id="68:2646" data-name="ruta">
-          <DesignBox style={designStyle("absolute inset-[-2.05%_-1.4%]")}>
-            <DesignImage alt="" style={designStyle("block max-w-none size-full")} src={imgRuta1} />
-          </DesignBox>
-        </DesignBox>
         <DesignBox style={designStyle("absolute h-[89.7px] left-[-87.9px] top-[166px] w-[109.2px]")} data-node-id="68:2647" data-name="ruta">
           <DesignBox style={designStyle("absolute inset-[-3.9%_-3.21%]")}>
             <DesignImage alt="" style={designStyle("block max-w-none size-full")} src={imgRuta2} />
           </DesignBox>
         </DesignBox>
+        {routeLine}
         <DesignBox style={designStyle("absolute left-[309.2px] size-[30px] top-[426.6px]")} data-node-id="68:2648" data-name="plaza libre">
           <DesignBox style={designStyle("absolute inset-[-13.33%_-20%_-26.67%_-20%]")}>
             <DesignImage alt="" style={designStyle("block max-w-none size-full")} src={imgPlazaLibre} />

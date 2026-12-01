@@ -1,5 +1,6 @@
 // Geometry, typography and assets adapted from the team's Figma prototype.
 import { Asset } from 'expo-asset';
+import type { ReactNode } from 'react';
 import { designStyle, DesignText, DesignBox, DesignImage } from '../design-style';
 
 const imgWifi = Asset.fromModule(require("../../../assets/prototype/817866a3f3589a23e6f1.svg")).uri;
@@ -18,8 +19,6 @@ const imgVector9 = Asset.fromModule(require("../../../assets/prototype/2cac54c72
 const imgVector10 = Asset.fromModule(require("../../../assets/prototype/64309c371839524952d9.svg")).uri;
 const imgVector11 = Asset.fromModule(require("../../../assets/prototype/d385749427966e429668.svg")).uri;
 const imgVector12 = Asset.fromModule(require("../../../assets/prototype/3809c6660479c7e0433f.svg")).uri;
-const imgRuta = Asset.fromModule(require("../../../assets/prototype/5a6d39316186dc97ac27.svg")).uri;
-const imgRuta1 = Asset.fromModule(require("../../../assets/prototype/ec1e625cbd262922c341.svg")).uri;
 const imgRuta2 = Asset.fromModule(require("../../../assets/prototype/a0b0de55bfbde81de6a5.svg")).uri;
 const imgPlazaOcupada = Asset.fromModule(require("../../../assets/prototype/c62ddb314a0e910cdd71.svg")).uri;
 const imgHalo = Asset.fromModule(require("../../../assets/prototype/9a82565730c0062a3ad5.svg")).uri;
@@ -76,7 +75,7 @@ function ArcarBoton42({
       </DesignText>
     </DesignBox>;
 }
-export default function C21RutaAPlazaGranVia32() {
+export default function C21RutaAPlazaGranVia32({ routeLine }: { routeLine: ReactNode }) {
   return <DesignBox style={designStyle("bg-[var(--color-bg-surface,white)] relative size-full")} data-node-id="68:3014" data-name="C2.1 · Ruta a plaza (Gran Vía, 32)">
       <DesignBox style={designStyle("absolute bg-[#f2f1ee] h-[852px] left-0 overflow-clip top-0 w-[393px]")} data-node-id="68:3015" data-name="mapa">
         <DesignBox style={designStyle("absolute left-[-624.38px] overflow-clip size-[1978.022px] top-[-474.62px]")} data-node-id="68:3016" data-name="Mapa/Madrid Centro (OSM)">
@@ -677,21 +676,12 @@ export default function C21RutaAPlazaGranVia32() {
             </DesignBox>
           </DesignBox>
         </DesignBox>
-        <DesignBox style={designStyle("absolute h-[245.604px] left-[46.5px] top-[262.2px] w-[300px]")} data-node-id="68:3017" data-name="ruta">
-          <DesignBox style={designStyle("absolute inset-[-3.05%_-2.5%]")}>
-            <DesignImage alt="" style={designStyle("block max-w-none size-full")} src={imgRuta} />
-          </DesignBox>
-        </DesignBox>
-        <DesignBox style={designStyle("absolute h-[245.604px] left-[46.5px] top-[262.2px] w-[300px]")} data-node-id="68:3018" data-name="ruta">
-          <DesignBox style={designStyle("absolute inset-[-1.83%_-1.5%]")}>
-            <DesignImage alt="" style={designStyle("block max-w-none size-full")} src={imgRuta1} />
-          </DesignBox>
-        </DesignBox>
         <DesignBox style={designStyle("absolute h-[113.736px] left-[-91.96px] top-[148.46px] w-[138.462px]")} data-node-id="68:3019" data-name="ruta">
           <DesignBox style={designStyle("absolute inset-[-3.08%_-2.53%]")}>
             <DesignImage alt="" style={designStyle("block max-w-none size-full")} src={imgRuta2} />
           </DesignBox>
         </DesignBox>
+        {routeLine}
         <DesignBox style={designStyle("absolute left-[354.63px] size-[20px] top-[463.19px]")} data-node-id="68:3020" data-name="plaza ocupada">
           <DesignBox style={designStyle("absolute inset-[-15%_-20%_-25%_-20%]")}>
             <DesignImage alt="" style={designStyle("block max-w-none size-full")} src={imgPlazaOcupada} />

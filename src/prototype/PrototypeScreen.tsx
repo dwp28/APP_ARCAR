@@ -2,11 +2,11 @@ import { Redirect, useRouter } from 'expo-router';
 import { Asset } from 'expo-asset';
 import { CSSProperties, ReactNode, useState } from 'react';
 import { useParking } from '@/features/parking/context';
-import { Filters, getResults, Parking, ParkingKind, suggestionsFor } from '@/features/parking/model';
+import { Filters, getResults, Parking, suggestionsFor } from '@/features/parking/model';
 import { favoriteIsSaved, getFavoritePlace } from '@/features/favorites/model';
 import { useDemoSession } from '@/features/session/context';
 import { initialMapView, mapArtworkStyle, MapInteraction, MapView, mapViewport, projectMapPoint, zoomMap } from './MapInteraction';
-import { RouteProgress } from './RouteProgress';
+import { RouteLine, RouteProgress } from './RouteProgress';
 import { Hit, Modal, PrototypeCanvas } from './controls';
 import { DesignOverrides } from './design-style';
 import Home from './generated/home';
@@ -153,9 +153,9 @@ export function PrototypeScreen({ screen, id }: { screen: Screen; id?: string })
       (['all', 'street', 'parking'] as const).forEach((kind, i) => hit(['Todas', 'Calle', 'Parking'][i], 20 + i * 117.66, 184, 117.66, 36, () => dispatch({ type: 'filters', filters: { ...state.filters, kind } })));
       controls.push(<div key="results" className="prototype-results" style={{ left: 20, top: 236, width: 353, height: 516 }}>
         {results.map(p => <button key={p.id} className="prototype-result" onClick={() => select(p.id)} aria-label={p.name + ', ' + p.address + ', ' + p.price}>
-          <span className="prototype-result-icon" data-kind={p.kind}><PlaceIcon kind={p.kind} /></span>
+          <span className="prototype-result-icon" data-kind={p.kind}>{p.kind === 'parking' ? <ParkingMarker free={freeParkingSpaces(p)} /> : <CarIcon />}</span>
           <span className="prototype-result-title">{p.name}</span>
-          <span className="prototype-result-subtitle">{p.kind === 'parking' ? (p.id === 'parking-callao' ? '12' : '4') + ' libres · ' + p.price + ' · ' + p.minutes + ' min' : p.address + ' · ' + p.minutes + ' min\nZona ' + (p.id === 'alcala-15' ? 'verde' : 'azul') + ' · ' + p.price}</span>
+          <span className="prototype-result-subtitle">{p.kind === 'parking' ? freeParkingSpaces(p) + ' libres · ' + p.price + ' · ' + p.minutes + ' min' : p.address + ' · ' + p.minutes + ' min\nZona ' + (p.id === 'alcala-15' ? 'verde' : 'azul') + ' · ' + p.price}</span>
           <span className="prototype-result-badge" style={p.availability === 'occupied' ? { background: '#ffe8e6', color: '#b42318' } : undefined}>{p.availability === 'available' ? 'Libre' : 'Ocupada'}</span>
         </button>)}
       </div>);
@@ -204,8 +204,14 @@ export function PrototypeScreen({ screen, id }: { screen: Screen; id?: string })
         }, 696);
         primary('Volver al mapa', () => go('/mapa'), 760);
       } else {
-        visual = street ? <StreetRoute /> : <RouteDesign />;
+        const routeLine = <RouteLine kind={place.kind} />;
+        visual = street ? <StreetRoute routeLine={routeLine} /> : <RouteDesign routeLine={routeLine} />;
         text[street ? '68:3039' : '68:2672'] = (street ? '17:09 · 0,6 km · ' : '17:12 · 1,8 km · ') + (street ? place.address : place.name);
+        if (!street) {
+          const free = freeParkingSpaces(place);
+          text['68:2656'] = free;
+          text['68:2675'] = free + ' libres';
+        }
         for (const node of street ? ['3025', '3026'] : ['2657', '2658']) styles['68:' + node] = { display: 'none' };
         controls.push(<RouteProgress key={place.id} kind={place.kind} />);
         hit('Opciones del trayecto', 337, 186, 40, 40, () => info('Trayecto de demostración',
@@ -303,8 +309,10 @@ function ParkingMapScene({ children, spaces, savedView, select, showList }: {
         const occupied = place.availability === 'occupied';
         return <button key={place.id} type="button" className="prototype-map-pin" data-kind={place.kind}
           data-occupied={occupied} style={{ left: x, top: y - mapViewport.top }}
-          aria-label={place.name + ', ' + place.address + (occupied ? ', ocupada' : '')} onClick={() => select(place.id)}>
-          <span className="prototype-map-pin-icon"><PlaceIcon kind={place.kind} /></span>
+          aria-label={place.name + ', ' + place.address + (place.kind === 'parking' ? ', ' + freeParkingSpaces(place) + ' plazas libres' : occupied ? ', ocupada' : '')} onClick={() => select(place.id)}>
+          {place.kind === 'parking'
+            ? <ParkingMarker free={freeParkingSpaces(place)} />
+            : <span className="prototype-map-pin-icon"><CarIcon /></span>}
         </button>;
       })}
     </MapInteraction>
@@ -319,6 +327,12 @@ function ParkingMapScene({ children, spaces, savedView, select, showList }: {
 function CarIcon() {
   return <img width="27" height="27" alt="" src={Asset.fromModule(require('../../assets/prototype/2a3ae0fdd8b402b46284.svg')).uri} />;
 }
-function PlaceIcon({ kind }: { kind: ParkingKind }) {
-  return kind === 'parking' ? <span aria-hidden="true">P</span> : <CarIcon />;
+function freeParkingSpaces(place: Parking) {
+  return place.availability === 'occupied' ? 0 : place.id === 'parking-callao' ? 12 : 4;
+}
+
+function ParkingMarker({ free }: { free: number }) {
+  return <span className="prototype-parking-marker" aria-hidden="true">
+    P<span className="prototype-parking-count" data-empty={free === 0}>{free}</span>
+  </span>;
 }
