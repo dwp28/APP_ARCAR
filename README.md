@@ -12,7 +12,7 @@ App Arcar permite consultar plazas de aparcamiento cerca de un destino, comparar
 
 El prototipo y el sistema visual están disponibles en Figma. La tecnología de desarrollo quedó definida el 13 de noviembre de 2026 en E3MA-84.
 
-El esqueleto de E3MA-70 incorpora Expo SDK 57, TypeScript y Expo Router, con pantallas conectadas para consultar plazas, seleccionar una, seguir un recorrido simulado y confirmar el aparcamiento. Incluye filtros, favoritos locales y estados de recuperación. La versión web reproduce las pantallas de Figma dentro de un iPhone de 393 × 852 px, con marco, Dynamic Island y barra inferior; el teléfono completo se adapta al tamaño de la ventana.
+El esqueleto de E3MA-70 incorpora Expo SDK 57, TypeScript y Expo Router, con pantallas conectadas para consultar plazas, seleccionar una, seguir un recorrido simulado y confirmar el aparcamiento. Incluye filtros, favoritos locales y estados de recuperación. En ordenador, la demo web muestra las pantallas de Figma dentro de un marco de iPhone. En móvil, el contenido se adapta al ancho del navegador y se puede desplazar si falta altura.
 
 Al abrir la web aparece Iniciar sesión. Los campos son editables y permiten entrar con datos de ejemplo. Crear cuenta lleva a la confirmación y a los tres pasos del onboarding. Este recorrido es de demostración: no crea cuentas reales ni guarda contraseñas. La base de datos y la autenticación real quedan aplazadas.
 

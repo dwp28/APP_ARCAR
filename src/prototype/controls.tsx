@@ -1,4 +1,4 @@
-import { ReactNode, useEffect, useRef, useState } from 'react';
+import { ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 export type HitProps = { label: string; x: number; y: number; w: number; h: number; action: () => void; pressed?: boolean };
 export function Hit({ label, x, y, w, h, action, pressed }: HitProps) {
@@ -9,6 +9,9 @@ export function PrototypeCanvas({ children, screen }: { children: ReactNode; scr
   const ref = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
+  useLayoutEffect(() => {
+    if (window.scrollY && ref.current?.getClientRects().length) window.scrollTo(0, 0);
+  }, []);
   useEffect(() => {
     const images = Array.from(ref.current?.querySelectorAll('img') ?? []);
     const check = () => {

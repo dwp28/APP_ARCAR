@@ -1,4 +1,4 @@
-import { CSSProperties, ReactNode, useState } from 'react';
+import { CSSProperties, ReactNode, useLayoutEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
 import { useDemoSession } from '@/features/session/context';
 import { DesignOverrides } from './design-style';
@@ -13,6 +13,9 @@ import Onboarding3 from './generated/onboarding3';
 
 export function AuthGate({ children }: { children: ReactNode }) {
   const { phase } = useDemoSession();
+  useLayoutEffect(() => {
+    if (window.scrollY) window.scrollTo(0, 0);
+  }, [phase]);
   return <><div className="prototype-app" hidden={phase !== 'app'}>{children}</div>{phase !== 'app' && <AuthFlow key={phase} />}</>;
 }
 function AuthFlow() {
