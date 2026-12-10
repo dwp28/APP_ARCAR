@@ -43,6 +43,8 @@ Los perfiles y las observaciones siguientes son simulados. Las severidades son o
 
 **Tarea.** Encontrar una plaza y comparar una opción de calle con un parking antes de abrir la ficha.
 
+**Nota de ensayo.** En la lista, Parking Gran Vía aparece a 2,50 € antes de abrir la ficha. En la búsqueda sin resultados, el radio de 5 minutos deja la lista vacía. Al ampliarlo a 15 minutos aparecen parkings y se conserva el destino. En la sesión con una persona externa conviene observar si decide ampliar el radio por su cuenta y si entiende por qué una búsqueda puede seguir vacía.
+
 | Pantalla | Observación simulada | Severidad | Corrección y estado |
 | --- | --- | --- | --- |
 | B5 · Lista de plazas | Busca el precio en la lista para decidir qué plaza abrir. | Media | Mostrar el precio en cada fila. Verificado en Figma y en la app web. |
@@ -53,6 +55,8 @@ Los perfiles y las observaciones siguientes son simulados. Las severidades son o
 **Perfil.** Persona que aparca ocasionalmente en el centro y quiere seguir una ruta sencilla.
 
 **Tarea.** Elegir una plaza, iniciar la ruta y completar el recorrido si la plaza inicial se ocupa.
+
+**Nota de ensayo.** El recorrido empieza en Parking del Carmen. Al simular la ocupación, la app ofrece otra plaza. Se selecciona Gran Vía, 32, se reanuda el trayecto y se llega a «Has aparcado». En la sesión con una persona externa conviene observar si encuentra por su cuenta la opción de elegir otra plaza y si reconoce el nuevo destino al retomar la ruta.
 
 | Pantalla | Observación simulada | Severidad | Corrección y estado |
 | --- | --- | --- | --- |
