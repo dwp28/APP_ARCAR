@@ -20,6 +20,19 @@
 | Pasar directamente al recorrido seleccionado | [C2 · Mapa ruta](https://www.figma.com/design/OOlI7kOF5jODjBgmeMvH13/App-Arcar---Design?node-id=68-2642) | La pantalla muestra «Mejor ruta seleccionada» y conecta con el final |
 | Ofrecer acciones de recuperación | [Sin resultados](https://www.figma.com/design/OOlI7kOF5jODjBgmeMvH13/App-Arcar---Design?node-id=148-2539), [error](https://www.figma.com/design/OOlI7kOF5jODjBgmeMvH13/App-Arcar---Design?node-id=148-2556) y [plaza ocupada](https://www.figma.com/design/OOlI7kOF5jODjBgmeMvH13/App-Arcar---Design?node-id=148-2703) | Las tres pantallas incluyen conexiones para continuar |
 
+### Revisión técnica de los recorridos en Figma · 10/12/2026
+
+| Recorrido comprobado | Resultado |
+| --- | --- |
+| Consultar desde Inicio o Buscar y abrir la lista | Las acciones llevan al mapa. La lista muestra plazas de calle y de parking con sus tarifas antes de abrir la ficha. |
+| Elegir Parking Gran Vía e iniciar la ruta | La ficha enlaza con la ruta seleccionada. «He llegado» abre la confirmación y desde ahí se puede volver al inicio. |
+| Recuperar una búsqueda vacía o con error | «Cambiar filtros» abre el filtro y desde ahí se puede volver al mapa. «Reintentar» vuelve al mapa. |
+| Elegir una alternativa si una plaza se ocupa | «Ver otra plaza disponible» abre la ficha de Montera, 12, desde la que se puede iniciar su ruta. |
+
+| Problema observado | Pantalla | Severidad | Corrección prevista | Estado | Tarea |
+| --- | --- | --- | --- | --- | --- |
+| La fila de Parking del Carmen muestra 2,95 €/h, pero abre la ficha de Parking Gran Vía, a 2,50 €/h. | [B5 · Lista de plazas](https://www.figma.com/design/OOlI7kOF5jODjBgmeMvH13/App-Arcar---Design?node-id=68-2519) → [C1 · Ficha](https://www.figma.com/design/OOlI7kOF5jODjBgmeMvH13/App-Arcar---Design?node-id=68-2572) | Media | Enlazar la fila a la ficha de Parking del Carmen, conservando su tarifa y su destino al iniciar la ruta. | Pendiente | [E3MA-132](https://equipo3-agiles.atlassian.net/browse/E3MA-132) |
+
 ## Sesiones externas con la app
 
 | Sesión requerida | Referencia | Registro disponible |
