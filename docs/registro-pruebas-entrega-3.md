@@ -1,0 +1,50 @@
+# Registro de pruebas · Entrega 3
+
+## Prototipo de Figma
+
+| Sesión requerida | Referencia | Registro disponible |
+| --- | --- | --- |
+| Recorrido cruzado del 19/11/2026 | [E3MA-88](https://equipo3-agiles.atlassian.net/browse/E3MA-88) | Pendiente de incorporar el registro original |
+| Primera sesión externa con el prototipo | [E3MA-89](https://equipo3-agiles.atlassian.net/browse/E3MA-89) | Pendiente de incorporar el registro original |
+| Segunda sesión externa con el prototipo | [E3MA-89](https://equipo3-agiles.atlassian.net/browse/E3MA-89) | Pendiente de incorporar el registro original |
+
+| Problema observado | Pantalla | Severidad | Corrección | Estado | Evidencia |
+| --- | --- | --- | --- | --- | --- |
+| Pendiente de transcribir los problemas documentados en las sesiones | — | — | — | Pendiente de evidencia | [E3MA-90](https://equipo3-agiles.atlassian.net/browse/E3MA-90) |
+
+### Cambios del prototipo comprobados el 10/12
+
+| Ajuste comprobado | Pantalla | Resultado |
+| --- | --- | --- |
+| Ver el precio antes de abrir la ficha | [B5 · Lista de plazas](https://www.figma.com/design/OOlI7kOF5jODjBgmeMvH13/App-Arcar---Design?node-id=68-2519) | Hay precios en las filas de calle y parking |
+| Pasar directamente al recorrido seleccionado | [C2 · Mapa ruta](https://www.figma.com/design/OOlI7kOF5jODjBgmeMvH13/App-Arcar---Design?node-id=68-2642) | La pantalla muestra «Mejor ruta seleccionada» y conecta con el final |
+| Ofrecer acciones de recuperación | [Sin resultados](https://www.figma.com/design/OOlI7kOF5jODjBgmeMvH13/App-Arcar---Design?node-id=148-2539), [error](https://www.figma.com/design/OOlI7kOF5jODjBgmeMvH13/App-Arcar---Design?node-id=148-2556) y [plaza ocupada](https://www.figma.com/design/OOlI7kOF5jODjBgmeMvH13/App-Arcar---Design?node-id=148-2703) | Las tres pantallas incluyen conexiones para continuar |
+
+## Sesiones externas con la app
+
+| Sesión requerida | Referencia | Registro disponible |
+| --- | --- | --- |
+| Primera sesión externa con la app | [E3MA-116](https://equipo3-agiles.atlassian.net/browse/E3MA-116) | Pendiente de incorporar el registro original |
+| Segunda sesión externa con la app | [E3MA-116](https://equipo3-agiles.atlassian.net/browse/E3MA-116) | Pendiente de incorporar el registro original |
+
+| Problema observado | Pantalla | Severidad | Corrección | Estado | Evidencia |
+| --- | --- | --- | --- | --- | --- |
+| Pendiente de transcribir los problemas documentados en las sesiones | — | — | — | Pendiente de evidencia | [E3MA-117](https://equipo3-agiles.atlassian.net/browse/E3MA-117) |
+
+Para registrar cada sesión, indicar fecha, código de participante, versión, tareas realizadas y si las completó sin ayuda, con ayuda o no las completó. En la tabla de problemas, enlazar una nota o captura de la sesión cuando esté disponible. La severidad es grave si bloquea una tarea principal, media si existe una salida y leve si apenas afecta a completar la tarea.
+
+## Verificación técnica de la app · 10/12/2026
+
+| Problema reproducido | Pantalla | Severidad | Corrección | Estado | Tarea |
+| --- | --- | --- | --- | --- | --- |
+| La simulación de búsqueda vacía persistía al aplicar filtros. El mapa solo se recuperaba iniciando otra búsqueda. | B2.1 · Sin resultados y B3 · Filtros | Media | Al aplicar filtros se vuelve a consultar el catálogo para el mismo destino. Se añadió una prueba de regresión. | Corregida y verificada en navegador | [E3MA-131](https://equipo3-agiles.atlassian.net/browse/E3MA-131) |
+
+| Historia | Comprobación | Resultado observado |
+| --- | --- | --- |
+| E3MA-100 | Inicio → Usar mi ubicación → Mapa → Lista | Aparecieron plazas en la zona simulada y el precio de Parking Gran Vía se leyó en la lista antes de abrir la ficha. |
+| E3MA-100 | Simular búsqueda vacía → Cambiar filtros → Parking, 15 minutos → Ver plazas cercanas | Se recuperó el mapa con los parkings libres del mismo destino. Un radio de 5 minutos puede mantener el resultado vacío. |
+| E3MA-100 | Simular error de conexión → Reintentar | El mapa volvió a mostrar las plazas sin repetir la búsqueda. |
+| E3MA-101 | Parking Gran Vía → ficha → iniciar recorrido → confirmar la llegada | Se mostró la confirmación y, al volver al mapa, el parking ya no aparecía como disponible en esa sesión. |
+| E3MA-101 | Parking del Carmen → iniciar recorrido → simular ocupación → elegir otra plaza | Se abrió la ficha de Gran Vía, 32 y se completó el recorrido alternativo hasta «Has aparcado». |
+
+TypeScript, ESLint, exportación web y 25 pruebas automatizadas superadas.

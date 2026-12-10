@@ -48,7 +48,7 @@ export function parkingReducer(state: ParkingState, action: Action): ParkingStat
   switch (action.type) {
     case 'search': return { ...state, destination: action.destination.trim(), selectedId: null, scenario: 'normal' };
     case 'scenario': return { ...state, scenario: action.scenario };
-    case 'filters': return { ...state, filters: action.filters };
+    case 'filters': return { ...state, filters: action.filters, scenario: state.scenario === 'empty' ? 'normal' : state.scenario };
     case 'select': return state.spaces.some(p => p.id === action.id && p.availability === 'available') ? { ...state, selectedId: action.id, completedId: null } : state;
     case 'occupy': return { ...state, spaces: state.spaces.map(p => p.id === action.id ? { ...p, availability: 'occupied' } : p) };
     case 'confirm': {

@@ -9,6 +9,14 @@ describe('recorridos del catálogo de demostración', () => {
     expect(getResults(parkingReducer(initialState, { type: 'search', destination: 'Gran Vía' }))).toHaveLength(12);
     expect(getResults(parkingReducer(initialState, { type: 'search', destination: 'Barcelona' }))).toHaveLength(0);
   });
+  test('cambiar los filtros vuelve a consultar tras simular una búsqueda vacía', () => {
+    const empty = parkingReducer(initialState, { type: 'scenario', scenario: 'empty' });
+    expect(getResults(empty)).toEqual([]);
+    const recovered = parkingReducer(empty, { type: 'filters', filters: { kind: 'parking', availableOnly: true } });
+    expect(recovered.destination).toBe(empty.destination);
+    expect(getResults(recovered)).toHaveLength(4);
+    expect(getResults(recovered).every(space => space.kind === 'parking')).toBe(true);
+  });
   test('reintentar conserva el destino', () => {
     const search = parkingReducer(initialState, { type: 'search', destination: 'Callao, Madrid' });
     const error = parkingReducer(search, { type: 'scenario', scenario: 'error' });

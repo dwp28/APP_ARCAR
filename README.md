@@ -51,6 +51,9 @@ La búsqueda incluirá los estados sin resultados y error, con acciones para con
 
 ## Documentación
 
+- [Entrega 3 y trazabilidad de las historias](docs/entrega-3.md).
+- [Registro de pruebas de la Entrega 3](docs/registro-pruebas-entrega-3.md).
+
 - [Decisión técnica y criterios de aceptación](docs/decision-tecnica.md).
 - [Guion de pruebas de usabilidad](docs/guion-pruebas-usabilidad.md).
 - [Arranque, pantallas y comprobaciones del esqueleto](docs/esqueleto-app.md).
@@ -69,29 +72,18 @@ La búsqueda incluirá los estados sin resultados y error, con acciones para con
 - [Tablero de Jira](https://equipo3-agiles.atlassian.net/jira/software/projects/E3MA/boards/2).
 - [Decisión de tecnología en Jira](https://equipo3-agiles.atlassian.net/browse/E3MA-84).
 
-## Preparación del entorno
+## Ejecutar la app
 
-El desarrollo se realizará con Node.js 24 LTS, npm y un cliente Expo Go compatible con SDK 57. En Windows se podrá utilizar Android Studio para el emulador de Android. La comprobación en iPhone se realizará en un teléfono físico.
-
-Desde la carpeta del repositorio que contiene package.json:
+La demo web se ejecuta con Node.js 24 LTS y npm. Desde la carpeta del repositorio, instala las dependencias y abre la versión web:
 
 ```bash
 npm ci
-npm start
+npm run web
 ```
 
-Para abrir la versión web: `npm run web`. Para un móvil compatible, ejecutar `npm start` y escanear el QR en Expo Go desde la misma red. No hace falta ninguna clave para el catálogo simulado. La carga de cartografía nativa depende del proveedor y de la conexión; su funcionamiento en el teléfono y el permiso de ubicación deben comprobarse en el dispositivo.
+En Windows, usa `npm.cmd ci` y `npm.cmd run web` si PowerShell bloquea el script `npm.ps1`. Pulsa **Iniciar sesión** con los datos precargados. El catálogo simulado funciona sin claves.
 
-Si ya tienes la rama del esqueleto clonada, detén Expo con Ctrl+C y actualiza desde PowerShell:
-
-```powershell
-git switch feat/E3MA-70-esqueleto-app
-git pull --ff-only
-npm.cmd ci
-npm.cmd run web
-```
-
-Ejecuta cada comando por separado. La web muestra el iPhone directamente; no hace falta activar la emulación del navegador.
+Para abrir el esqueleto nativo, ejecuta `npm start` y escanea el código QR desde Expo Go compatible con SDK 57 y conectado a la misma red. La comprobación de la entrega se centra en la versión web.
 
 Comprobaciones del proyecto:
 
