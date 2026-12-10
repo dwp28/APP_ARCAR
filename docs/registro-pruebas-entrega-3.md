@@ -33,6 +33,32 @@
 
 Para registrar cada sesión, indicar fecha, código de participante, versión, tareas realizadas y si las completó sin ayuda, con ayuda o no las completó. En la tabla de problemas, enlazar una nota o captura de la sesión cuando esté disponible. La severidad es grave si bloquea una tarea principal, media si existe una salida y leve si apenas afecta a completar la tarea.
 
+## Sesiones simuladas · Ensayo del guion
+
+Los perfiles y las observaciones siguientes son simulados. Las severidades son orientativas. Los estados de las correcciones proceden de la revisión técnica de `v-E3`. Los registros de las sesiones externas se incorporan en las tablas anteriores.
+
+### Sesión simulada 1 · Buscar y comparar plazas
+
+**Perfil.** Persona que conduce a diario y quiere saber cuánto le costará aparcar cerca de Gran Vía.
+
+**Tarea.** Encontrar una plaza y comparar una opción de calle con un parking antes de abrir la ficha.
+
+| Pantalla | Observación simulada | Severidad | Corrección y estado |
+| --- | --- | --- | --- |
+| B5 · Lista de plazas | Busca el precio en la lista para decidir qué plaza abrir. | Media | Mostrar el precio en cada fila. Verificado en Figma y en la app web. |
+| B2.1 · Sin resultados | Amplía el radio para recuperar opciones sin volver a escribir el destino. Si el mapa sigue vacío, puede interpretar que el filtro no se ha aplicado. | Media | Volver a consultar las plazas al aplicar filtros y mantener el destino. Corregido y verificado en la app. [E3MA-131](https://equipo3-agiles.atlassian.net/browse/E3MA-131) |
+
+### Sesión simulada 2 · Llegar y aparcar
+
+**Perfil.** Persona que aparca ocasionalmente en el centro y quiere seguir una ruta sencilla.
+
+**Tarea.** Elegir una plaza, iniciar la ruta y completar el recorrido si la plaza inicial se ocupa.
+
+| Pantalla | Observación simulada | Severidad | Corrección y estado |
+| --- | --- | --- | --- |
+| C2 · Ruta | Tras elegir la plaza, espera empezar el trayecto directamente. Una selección adicional de ruta le haría dudar sobre qué pulsar. | Leve | Mostrar la ruta ya seleccionada. Verificado en Figma y en la app web. |
+| Plaza ocupada | Al perder la plaza inicial, busca una alternativa desde el mismo recorrido. | Grave si impide continuar | Permitir elegir otra plaza y llegar hasta la confirmación. Verificado de principio a fin en la app web. |
+
 ## Verificación técnica de la app · 10/12/2026
 
 | Problema reproducido | Pantalla | Severidad | Corrección | Estado | Tarea |
