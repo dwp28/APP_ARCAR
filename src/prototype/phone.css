@@ -20,9 +20,15 @@ body { overflow: hidden; background: #e4e7ec; }
 .prototype-switch { position: absolute; z-index: 25; border: 0; padding: 2px; border-radius: 20px; width: 51px; height: 31px; cursor: pointer; }
 .prototype-switch span { display: block; width: 27px; height: 27px; border-radius: 50%; background: white; box-shadow: 0 1px 3px #0003; transition: transform 140ms ease; }
 .prototype-results { position: absolute; z-index: 22; overflow-y: auto; background: #f2f2f7; scrollbar-width: none; }
+.prototype-parking-types { position: absolute; z-index: 22; left: 20px; width: 353px; min-height: 36px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; padding: 2px; background: #e3e3e8; border-radius: 9px; }
+.prototype-parking-types button { border: 0; border-radius: 7px; color: #1c1c1e; background: transparent; font: 14px Inter_500Medium, sans-serif; cursor: pointer; }
+.prototype-parking-types button[aria-pressed="true"] { background: white; box-shadow: 0 2px 6px #0002; font-family: Inter_600SemiBold, sans-serif; }
+.prototype-parking-types button:focus-visible { outline: 2px solid #0a3d91; outline-offset: -2px; }
 .prototype-result { position: relative; display: block; border: 0; padding: 0; text-align: left; background: white; border-radius: 16px; width: 353px; height: 84px; margin: 0 0 10px; color: #1c1c1e; cursor: pointer; }
 .prototype-result-icon { position: absolute; left: 14px; top: 18px; width: 48px; height: 48px; border-radius: 24px; display: grid; place-items: center; background: #34c759; }
-.prototype-result-icon[data-kind="parking"] { background: transparent; }
+.prototype-result-icon:is([data-kind="parking"], [data-kind="charging"]) { background: transparent; }
+.prototype-result[data-kind="charging"] { height: 92px; }
+.prototype-result[data-kind="charging"] .prototype-result-subtitle { right: 12px; color: #6e6e73; font-size: 13px; }
 .prototype-result-title { position: absolute; left: 74px; top: 14px; font: 17px Inter_600SemiBold, sans-serif; white-space: nowrap; }
 .prototype-result-subtitle { position: absolute; left: 74px; top: 37px; font: 14px/17px Inter_400Regular, sans-serif; color: #8e8e93; white-space: pre-line; }
 .prototype-result-badge { position: absolute; left: 283px; top: 27px; border-radius: 14px; background: #e3f7e8; color: #1b6e32; height: 28px; padding: 6px 12px; font: 13px Inter_600SemiBold, sans-serif; }
@@ -65,8 +71,13 @@ body { overflow: hidden; background: #e4e7ec; }
 .prototype-map-pin:focus-visible { z-index: 2; outline: 2px solid #0a3d91; outline-offset: -1px; border-radius: 12px; }
 .prototype-map-pin-icon { display: grid; place-items: center; width: 29px; height: 29px; border: 2px solid white; border-radius: 50%; background: #21843b; box-shadow: 0 2px 6px #0004; pointer-events: none; }
 .prototype-map-pin-icon img { width: 18px; height: 18px; }
-.prototype-map-pin[data-kind="parking"] { z-index: 1; }
+.prototype-map-pin:is([data-kind="parking"], [data-kind="charging"]) { z-index: 1; }
 .prototype-parking-marker { position: relative; display: grid; place-items: center; width: 41px; height: 41px; border: 3px solid white; border-radius: 11px; background: #0a3d91; color: white; box-shadow: 0 2px 6px #0004; font: 25px/1 Inter_700Bold, sans-serif; pointer-events: none; }
+.prototype-charging-pin { position: absolute; z-index: 16; transform: translate(-50%, -50%); pointer-events: none; }
+.prototype-charging-details { position: absolute; z-index: 18; left: 20px; top: 524px; width: 353px; padding: 15px 16px; display: grid; grid-template-columns: 24px 1fr; gap: 7px 10px; align-items: start; border-radius: 16px; background: #fce7f3; color: #8f164f; }
+.prototype-charging-details strong, .prototype-charging-details span { display: block; font-size: 15px; line-height: 21px; }
+.prototype-charging-details strong { font-family: Inter_700Bold, sans-serif; }
+.prototype-charging-details p { grid-column: 2; font: 13px Inter_400Regular, sans-serif; }
 .prototype-parking-count { position: absolute; top: -12px; right: -15px; display: grid; place-items: center; min-width: 24px; height: 20px; padding: 0 4px; border: 2px solid white; border-radius: 10px; background: #28c451; color: white; font: 12px/1 Inter_700Bold, sans-serif; }
 .prototype-parking-count[data-empty="true"] { background: #b42318; }
 .prototype-map-pin[data-occupied="true"] .prototype-map-pin-icon { background: #b42318; }

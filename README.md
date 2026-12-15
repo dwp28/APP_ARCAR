@@ -20,6 +20,8 @@ La búsqueda reconoce palabras completas, fragmentos y pequeños errores de escr
 
 El catálogo, los precios, la disponibilidad y las indicaciones son simulados. El mapa nativo usa react-native-maps; la web utiliza los mapas vectoriales originales del prototipo con marcadores interactivos y recursos locales. La cartografía web es fija y no ofrece navegación GPS. La adaptación visual nativa y las pruebas en teléfonos físicos siguen pendientes.
 
+El filtro **Recarga** muestra las estaciones eléctricas del catálogo de demostración. El marcador rosa indica las plazas libres con recarga. La lista y la ficha muestran también los conectores disponibles en esas plazas. Si dos plazas libres tienen cuatro conectores, pueden cargar dos coches a la vez. Confirmar la llegada ocupa una plaza durante la sesión.
+
 ## Tecnología
 
 | Parte | Tecnología |

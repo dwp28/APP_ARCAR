@@ -15,7 +15,7 @@ export default function RouteScreen() {
     <Notice>Esta pantalla permite ensayar el recorrido. Las indicaciones son de demostración.</Notice>
     <Card>{route.instructions.map((step, i) => <Copy key={step}>{i + 1}. {step}</Copy>)}</Card>
     <Button title="He aparcado · Confirmar" onPress={() => { dispatch({ type: 'confirm', id }); router.replace({ pathname: '/confirmacion/[id]', params: { id } }); }} />
-    <Button title="Simular plaza ocupada" secondary onPress={() => dispatch({ type: 'occupy', id })} />
+    <Button title={space.kind === 'charging' ? 'Simular estación llena' : 'Simular plaza ocupada'} secondary onPress={() => dispatch({ type: 'occupy', id })} />
     <Button title="Cancelar recorrido" secondary onPress={() => router.replace('/mapa')} />
   </Screen>;
 }

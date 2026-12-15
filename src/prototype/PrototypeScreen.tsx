@@ -2,9 +2,10 @@ import { Redirect, useRouter } from 'expo-router';
 import { Asset } from 'expo-asset';
 import { CSSProperties, ReactNode, useState } from 'react';
 import { useParking } from '@/features/parking/context';
-import { Filters, getResults, Parking, suggestionsFor } from '@/features/parking/model';
+import { chargingAvailability, chargingSummary, Filters, getResults, Parking, suggestionsFor } from '@/features/parking/model';
 import { favoriteIsSaved, getFavoritePlace } from '@/features/favorites/model';
 import { useDemoSession } from '@/features/session/context';
+import { colors } from '@/theme/tokens';
 import { initialMapView, mapArtworkStyle, MapInteraction, MapView, mapViewport, projectMapPoint, zoomMap } from './MapInteraction';
 import { RouteLine, RouteProgress } from './RouteProgress';
 import { Hit, Modal, PrototypeCanvas } from './controls';
@@ -41,6 +42,8 @@ const mapPins: Record<string, { x: number; y: number }> = {
   'parking-carmen': { x: 329.8, y: 495.75 },
   'parking-luna': { x: 236, y: 308 },
   'parking-tudescos': { x: 139, y: 325 },
+  'recarga-gran-via': { x: 74, y: 321 },
+  'recarga-callao': { x: 301, y: 280 },
   'barco-8': { x: 60, y: 449 },
 };
 
@@ -48,6 +51,13 @@ const staticMapPins = [
   '2454', '2457', '2460', '2463', '2466', '2469', '2472', '2475',
   '2478', '2479', '2480', '2481', '2482', '2484', '2486', '2488', '2490', '2491',
 ];
+
+const parkingTypes = [
+  { kind: 'all', label: 'Todas' },
+  { kind: 'street', label: 'Calle' },
+  { kind: 'parking', label: 'Parking' },
+  { kind: 'charging', label: 'Recarga' },
+] as const;
 
 export function PrototypeScreen({ screen, id }: { screen: Screen; id?: string }) {
   const router = useRouter();
@@ -58,10 +68,11 @@ export function PrototypeScreen({ screen, id }: { screen: Screen; id?: string })
   const [savedMapView, setSavedMapView] = useState(initialMapView);
   const [dialog, setDialog] = useState<{ title: string; body: ReactNode } | null>(null);
   const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState<Filters>({ ...state.filters, kind: state.filters.kind === 'all' ? 'street' : state.filters.kind, maxMinutes: state.filters.maxMinutes ?? 5, maxPrice: state.filters.maxPrice ?? 3 });
+  const [draft, setDraft] = useState<Filters>({ ...state.filters, maxMinutes: state.filters.maxMinutes ?? 5, maxPrice: state.filters.maxPrice ?? 3 });
   const results = getResults(state);
   const place = state.spaces.find(p => p.id === id);
   const street = place?.kind === 'street';
+  const charging = place?.kind === 'charging' ? chargingSummary(place) : null;
   const saved = Boolean(id && state.favorites.includes(id));
   const text: Record<string, ReactNode> = {};
   const styles: Record<string, CSSProperties> = {};
@@ -118,11 +129,11 @@ export function PrototypeScreen({ screen, id }: { screen: Screen; id?: string })
     const update = (patch: Partial<Filters>) => setDraft({ ...draft, ...patch });
     const distanceIndex = [5, 10, 15].indexOf(draft.maxMinutes ?? 5);
     styles['68:2411'] = { left: 2 + Math.max(0, distanceIndex) * 116.33 };
-    styles['68:2418'] = { left: draft.kind === 'parking' ? 176.5 : 2 };
+    styles['68:2417'] = { display: 'none' };
+    controls.push(<ParkingTypeControl key="type" top={258} value={draft.kind} onChange={kind => update({ kind })} />);
     const preferenceIndex = ['near', 'fast', 'cheap'].indexOf(draft.preference ?? 'near');
     styles['68:2423'] = { left: 2 + preferenceIndex * 116.33 };
     [5, 10, 15].forEach((n, i) => hit(n + ' minutos a pie', 20 + i * 117.66, 182, 117.66, 36, () => update({ maxMinutes: n }), draft.maxMinutes === n));
-    (['street', 'parking'] as const).forEach((kind, i) => hit(kind === 'street' ? 'Calle' : 'Parking', 20 + i * 176.5, 258, 176.5, 36, () => update({ kind }), draft.kind === kind));
     (['near', 'fast', 'cheap'] as const).forEach((preference, i) =>
       hit(['Cerca', 'Rápido', 'Barato'][i], 20 + i * 117.66, 334, 117.66, 36, () => update({ preference }), (draft.preference ?? 'near') === preference));
     const toggle = (key: 'availableOnly' | 'accessibleOnly', y: number, label: string) => {
@@ -135,7 +146,7 @@ export function PrototypeScreen({ screen, id }: { screen: Screen; id?: string })
     text['115:2630'] = draft.maxPrice ? draft.maxPrice + ' €/h' : 'Sin límite';
     text['68:2444'] = 'Mostrando ' + getResults({ ...state, filters: draft, scenario: 'normal' }).length + ' plazas cerca de ' + state.destination;
     primary('Ver plazas cercanas', () => { dispatch({ type: 'filters', filters: draft }); go('/mapa'); });
-    secondary('Restablecer filtros', () => setDraft({ kind: 'street', availableOnly: true, maxMinutes: 5, maxPrice: 3 }));
+    secondary('Restablecer filtros', () => setDraft({ kind: 'all', availableOnly: true, maxMinutes: 5, maxPrice: 3 }));
   }
   if (screen === 'map') {
     if (state.scenario === 'error' || results.length === 0) {
@@ -149,15 +160,23 @@ export function PrototypeScreen({ screen, id }: { screen: Screen; id?: string })
       hit('Ver mapa', 278, 54, 99, 44, () => setList(false));
       hit('Volver al mapa', 6, 54, 108, 44, () => setList(false));
       text['68:2528'] = state.destination;
-      styles['68:2530'] = { left: 2 + (state.filters.kind === 'street' ? 116.33 : state.filters.kind === 'parking' ? 232.66 : 0) };
-      (['all', 'street', 'parking'] as const).forEach((kind, i) => hit(['Todas', 'Calle', 'Parking'][i], 20 + i * 117.66, 184, 117.66, 36, () => dispatch({ type: 'filters', filters: { ...state.filters, kind } })));
+      styles['68:2529'] = { display: 'none' };
+      controls.push(<ParkingTypeControl key="type" top={184} value={state.filters.kind}
+        onChange={kind => dispatch({ type: 'filters', filters: { ...state.filters, kind } })} />);
       controls.push(<div key="results" className="prototype-results" style={{ left: 20, top: 236, width: 353, height: 516 }}>
-        {results.map(p => <button key={p.id} className="prototype-result" onClick={() => select(p.id)} aria-label={p.name + ', ' + p.address + ', ' + p.price}>
-          <span className="prototype-result-icon" data-kind={p.kind}>{p.kind === 'parking' ? <ParkingMarker free={freeParkingSpaces(p)} /> : <CarIcon />}</span>
-          <span className="prototype-result-title">{p.name}</span>
-          <span className="prototype-result-subtitle">{p.kind === 'parking' ? freeParkingSpaces(p) + ' libres · ' + p.price + ' · ' + p.minutes + ' min' : p.address + ' · ' + p.minutes + ' min\nZona ' + (p.id === 'alcala-15' ? 'verde' : 'azul') + ' · ' + p.price}</span>
-          <span className="prototype-result-badge" style={p.availability === 'occupied' ? { background: '#ffe8e6', color: '#b42318' } : undefined}>{p.availability === 'available' ? 'Libre' : 'Ocupada'}</span>
-        </button>)}
+        {results.map(p => {
+          const counts = p.kind === 'charging' ? chargingSummary(p) : null;
+          const description = counts ? `${counts.bays} · ${counts.connectors}\n${p.price} · ${p.minutes} min`
+            : p.kind === 'parking' ? `${freeParkingSpaces(p)} libres · ${p.price} · ${p.minutes} min`
+            : `${p.address} · ${p.minutes} min\nZona ${p.id === 'alcala-15' ? 'verde' : 'azul'} · ${p.price}`;
+          return <button key={p.id} className="prototype-result" data-kind={p.kind} onClick={() => select(p.id)}
+            aria-label={p.name + ', ' + p.address + ', ' + p.price + (counts ? `, ${counts.bays}, ${counts.connectors}` : '')}>
+            <span className="prototype-result-icon" data-kind={p.kind}>{p.kind === 'street' ? <CarIcon /> : <ParkingMarker place={p} />}</span>
+            <span className="prototype-result-title">{p.name}</span>
+            <span className="prototype-result-subtitle">{description}</span>
+            {!counts && <span className="prototype-result-badge" style={p.availability === 'occupied' ? { background: '#ffe8e6', color: '#b42318' } : undefined}>{p.availability === 'available' ? 'Libre' : 'Ocupada'}</span>}
+          </button>;
+        })}
       </div>);
     } else {
       tabs();
@@ -165,8 +184,11 @@ export function PrototypeScreen({ screen, id }: { screen: Screen; id?: string })
       styles['68:2453'] = mapArtworkStyle;
       staticMapPins.forEach(node => { styles['68:' + node] = { display: 'none' }; });
       const streetCount = results.filter(p => p.kind === 'street').length;
-      text['68:2503'] = results.length + (results.length === 1 ? ' plaza cercana' : ' plazas cercanas');
-      text['68:2504'] = streetCount + ' en calle · ' + (results.length - streetCount) + ' parkings · cerca de ti';
+      const parkingCount = results.filter(p => p.kind === 'parking').length;
+      const freeChargingSpaces = results.reduce((sum, p) => sum + (p.kind === 'charging' ? chargingAvailability(p).freeSpaces : 0), 0);
+      text['68:2503'] = results.length + (results.length === 1 ? ' ubicación cercana' : ' ubicaciones cercanas');
+      const chargingLabel = freeChargingSpaces === 1 ? '1 plaza libre con recarga' : `${freeChargingSpaces} plazas libres con recarga`;
+      text['68:2504'] = state.filters.kind === 'charging' ? chargingLabel : `${streetCount} en calle · ${parkingCount} parkings · ${freeChargingSpaces} libres con recarga`;
       hit('Cambiar destino', 16, 62, 305, 50, () => go('/buscar'));
       hit('Filtros del mapa', 327, 62, 50, 50, () => go('/filtros'));
       hit('Capas del mapa', 337, 172, 40, 44, () => info('Mapa', 'Mapa de calles del prototipo. El servicio de mapas en tiempo real se conectará en una fase posterior.'));
@@ -185,10 +207,20 @@ export function PrototypeScreen({ screen, id }: { screen: Screen; id?: string })
       if (!street) text['68:2588'] = place.name;
       text[street ? '68:2987' : '68:2595'] = place.price;
       if (street) text['68:2995'] = (place.id === 'alcala-15' ? 'Zona verde' : 'Zona azul') + ' de pago · ' + place.price;
+      if (charging && place.kind === 'charging') {
+        for (const node of ['2580', '2590', '2596', '2602', '2603', '2604', '2605', '2606']) styles['68:' + node] = { display: 'none' };
+        styles['68:2593'] = { left: 20 };
+        text['68:2601'] = `${place.minutes} min andando hasta tu destino`;
+        controls.push(<span key="charging-pin" className="prototype-charging-pin" style={{ left: 196, top: 196 }}><ParkingMarker place={place} /></span>);
+        controls.push(<div key="charging-details" className="prototype-charging-details">
+          <ChargingIcon /><div><strong>{charging.bays}</strong><span>{charging.connectors}</span></div>
+          <p>Un coche por plaza de recarga.</p>
+        </div>);
+      }
       text[street ? '68:3011' : '68:2619'] = saved ? 'Guardado' : 'Guardar';
       primary('Iniciar recorrido', () => {
-        if (place.availability !== 'available') { info('Plaza ocupada', 'Esta plaza ya no está libre. Vuelve al mapa para elegir otra.'); return; }
-        if (place.availability === 'available') dispatch({ type: 'select', id: place.id });
+        if (place.availability !== 'available') { info(charging ? 'Sin plazas de recarga' : 'Plaza ocupada', 'Vuelve al mapa para elegir otra plaza libre.'); return; }
+        dispatch({ type: 'select', id: place.id });
         router.push({ pathname: '/ruta/[id]', params: { id: place.id } });
       }, 680);
       hit('Más información', 20, 744, 170, 52, () => info(place.name, place.restrictions));
@@ -199,12 +231,13 @@ export function PrototypeScreen({ screen, id }: { screen: Screen; id?: string })
       if (place.availability === 'occupied') {
         visual = <Occupied />;
         primary('Ver otra plaza disponible', () => {
-          const alternative = state.spaces.find(p => p.availability === 'available' && p.id !== id);
+          const alternative = state.spaces.find(p => p.availability === 'available' && p.id !== id && (!charging || p.kind === 'charging'));
           if (alternative) select(alternative.id); else go('/mapa');
         }, 696);
         primary('Volver al mapa', () => go('/mapa'), 760);
       } else {
-        const routeLine = <RouteLine kind={place.kind} />;
+        const routeKind = street ? 'street' : 'parking';
+        const routeLine = <RouteLine kind={routeKind} />;
         visual = street ? <StreetRoute routeLine={routeLine} /> : <RouteDesign routeLine={routeLine} />;
         text[street ? '68:3039' : '68:2672'] = (street ? '17:09 · 0,6 km · ' : '17:12 · 1,8 km · ') + (street ? place.address : place.name);
         if (!street) {
@@ -212,10 +245,17 @@ export function PrototypeScreen({ screen, id }: { screen: Screen; id?: string })
           text['68:2656'] = free;
           text['68:2675'] = free + ' libres';
         }
+        if (charging && place.kind === 'charging') {
+          styles['68:2653'] = { display: 'none' };
+          styles['68:2655'] = { display: 'none' };
+          text['68:2672'] = `Ruta simulada · ${place.name}`;
+          text['68:2676'] = charging.connectors;
+          controls.push(<span key="charging-destination" className="prototype-charging-pin" style={{ left: 342.4, top: 475.4 }}><ParkingMarker place={place} /></span>);
+        }
         for (const node of street ? ['3025', '3026'] : ['2657', '2658']) styles['68:' + node] = { display: 'none' };
-        controls.push(<RouteProgress key={place.id} kind={place.kind} />);
+        controls.push(<RouteProgress key={place.id} kind={routeKind} />);
         hit('Opciones del trayecto', 337, 186, 40, 40, () => info('Trayecto de demostración',
-          <><p>Comprueba qué ocurre si la plaza deja de estar disponible.</p><button onClick={() => { dispatch({ type: 'occupy', id: place.id }); setDialog(null); }}>Simular plaza ocupada</button><button onClick={() => { go('/mapa'); setDialog(null); }}>Volver al mapa</button></>));
+          <><p>Comprueba qué ocurre cuando ya no quedan plazas disponibles en el destino.</p><button onClick={() => { dispatch({ type: 'occupy', id: place.id }); setDialog(null); }}>{charging ? 'Simular estación llena' : 'Simular plaza ocupada'}</button><button onClick={() => { go('/mapa'); setDialog(null); }}>Volver al mapa</button></>));
         primary(street ? 'He aparcado' : 'He llegado', () => {
           if (state.selectedId !== place.id) dispatch({ type: 'select', id: place.id });
           dispatch({ type: 'confirm', id: place.id });
@@ -226,7 +266,7 @@ export function PrototypeScreen({ screen, id }: { screen: Screen; id?: string })
     if (screen === 'confirmation') {
       visual = street ? <StreetConfirmation /> : <Confirmation />;
       text[street ? '68:3063' : '68:2627'] = (street ? 'Plaza en calle · ' : place.name + ' · ') + place.address + '. Te quedan ' + place.minutes + ' min a pie hasta tu destino.';
-      text[street ? '68:3065' : '68:2629'] = (street ? 3 : 6) + ' min';
+      text[street ? '68:3065' : '68:2629'] = (charging ? place.minutes : street ? 3 : 6) + ' min';
       text['115:2776'] = saved ? 'Guardado en favoritos' : 'Guardar en favoritos';
       primary('Volver al inicio', () => go('/'));
       secondary(saved ? 'Quitar de favoritos' : 'Guardar en favoritos', favorite);
@@ -286,6 +326,13 @@ export function PrototypeScreen({ screen, id }: { screen: Screen; id?: string })
     </PrototypeCanvas>
   </DesignOverrides.Provider>;
 }
+
+function ParkingTypeControl({ top, value, onChange }: { top: number; value: Filters['kind']; onChange: (kind: Filters['kind']) => void }) {
+  return <div className="prototype-parking-types" style={{ top }} role="group" aria-label="Tipo de aparcamiento">
+    {parkingTypes.map(({ kind, label }) => <button key={kind} type="button" aria-pressed={kind === value} onClick={() => onChange(kind)}>{label}</button>)}
+  </div>;
+}
+
 function ParkingMapScene({ children, spaces, savedView, select, showList }: {
   children: ReactNode;
   spaces: Parking[];
@@ -307,12 +354,12 @@ function ParkingMapScene({ children, spaces, savedView, select, showList }: {
         const { x, y } = projectMapPoint(point, view);
         if (x < 0 || x > mapViewport.width || y < mapViewport.top || y > mapViewport.bottom) return null;
         const occupied = place.availability === 'occupied';
+        const counts = place.kind === 'charging' ? chargingSummary(place) : null;
+        const availability = counts ? `, ${counts.bays}, ${counts.connectors}` : place.kind === 'parking' ? `, ${freeParkingSpaces(place)} plazas libres` : occupied ? ', ocupada' : '';
         return <button key={place.id} type="button" className="prototype-map-pin" data-kind={place.kind}
           data-occupied={occupied} style={{ left: x, top: y - mapViewport.top }}
-          aria-label={place.name + ', ' + place.address + (place.kind === 'parking' ? ', ' + freeParkingSpaces(place) + ' plazas libres' : occupied ? ', ocupada' : '')} onClick={() => select(place.id)}>
-          {place.kind === 'parking'
-            ? <ParkingMarker free={freeParkingSpaces(place)} />
-            : <span className="prototype-map-pin-icon"><CarIcon /></span>}
+          aria-label={place.name + ', ' + place.address + availability} onClick={() => select(place.id)}>
+          {place.kind === 'street' ? <span className="prototype-map-pin-icon"><CarIcon /></span> : <ParkingMarker place={place} />}
         </button>;
       })}
     </MapInteraction>
@@ -328,11 +375,19 @@ function CarIcon() {
   return <img width="27" height="27" alt="" src={Asset.fromModule(require('../../assets/prototype/2a3ae0fdd8b402b46284.svg')).uri} />;
 }
 function freeParkingSpaces(place: Parking) {
+  if (place.kind === 'charging') return chargingAvailability(place).freeSpaces;
   return place.availability === 'occupied' ? 0 : place.id === 'parking-callao' ? 12 : 4;
 }
 
-function ParkingMarker({ free }: { free: number }) {
-  return <span className="prototype-parking-marker" aria-hidden="true">
-    P<span className="prototype-parking-count" data-empty={free === 0}>{free}</span>
+function ChargingIcon() {
+  return <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+    <path d="M13 2 4 14h7l-1 8 10-12h-7z" fill="currentColor" />
+  </svg>;
+}
+
+function ParkingMarker({ place }: { place: Parking }) {
+  const free = freeParkingSpaces(place);
+  return <span className="prototype-parking-marker" aria-hidden="true" style={place.kind === 'charging' ? { background: colors.charging } : undefined}>
+    {place.kind === 'charging' ? <ChargingIcon /> : 'P'}<span className="prototype-parking-count" data-empty={free === 0}>{free}</span>
   </span>;
 }

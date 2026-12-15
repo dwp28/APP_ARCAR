@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import type { ParkingKind } from '@/features/parking/model';
 
 // Coordinates follow the center lines of the two route illustrations in the prototype.
 const paths = {
@@ -7,7 +6,7 @@ const paths = {
   parking: 'M21.3 255.7 L95.4 318.1 L170.8 380.5 L226.7 427.3 L246.2 444.2 L281.3 452 L296.9 455.9 L343.7 459.8 L342.4 475.4',
 };
 
-export function RouteLine({ kind }: { kind: ParkingKind }) {
+export function RouteLine({ kind }: { kind: keyof typeof paths }) {
   const path = paths[kind];
   return <svg className="prototype-route-line" viewBox="0 0 393 852" aria-hidden="true">
     <path d={path} stroke="white" strokeWidth="15" />
@@ -16,7 +15,7 @@ export function RouteLine({ kind }: { kind: ParkingKind }) {
   </svg>;
 }
 
-export function RouteProgress({ kind }: { kind: ParkingKind }) {
+export function RouteProgress({ kind }: { kind: keyof typeof paths }) {
   const [arrived, setArrived] = useState(false);
 
   return <>
