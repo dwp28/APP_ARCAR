@@ -68,6 +68,7 @@ export function PrototypeScreen({ screen, id }: { screen: Screen; id?: string })
   const [savedMapView, setSavedMapView] = useState(initialMapView);
   const [dialog, setDialog] = useState<{ title: string; body: ReactNode } | null>(null);
   const [editing, setEditing] = useState(false);
+  const [pendingRemoval, setPendingRemoval] = useState<{ id: string; name: string } | null>(null);
   const [draft, setDraft] = useState<Filters>({ ...state.filters, maxMinutes: state.filters.maxMinutes ?? 5, maxPrice: state.filters.maxPrice ?? 3 });
   const results = getResults(state);
   const place = state.spaces.find(p => p.id === id);
@@ -97,6 +98,7 @@ export function PrototypeScreen({ screen, id }: { screen: Screen; id?: string })
   let visual: ReactNode = null;
   if (screen === 'home') {
     visual = <Home />; tabs();
+    styles['68:2296'] = { display: 'none' };
     text['68:2297'] = 'Hola, ' + profile.name.split(' ')[0];
     hit('Buscar destino', 20, 190, 353, 44, () => go('/buscar'));
     hit('Usar mi ubicación', 20, 246, 353, 50, () => search('Calle Gran Vía, 32'));
@@ -274,15 +276,51 @@ export function PrototypeScreen({ screen, id }: { screen: Screen; id?: string })
   }
   if (screen === 'favorites') {
     visual = <Favorites />; tabs();
-    hit('Editar favoritos', 295, 54, 78, 44, () => setEditing(!editing));
-    text['68:2693'] = editing ? 'Hecho' : 'Editar';
     const ids = [...state.favoriteData.destinations, ...state.favorites];
+    styles['68:2696'] = { display: 'none' };
+    if (ids.length) {
+      hit(editing ? 'Hecho' : 'Editar favoritos', 295, 54, 78, 44, () => setEditing(!editing));
+      text['68:2693'] = editing ? 'Hecho' : 'Editar';
+    } else {
+      styles['68:2692'] = { display: 'none' };
+    }
     controls.push(<div key="favorite-list" className="prototype-favorites-saved">
-      {ids.map(favoriteId => { const item = getFavoritePlace(state, favoriteId); return item && <button key={favoriteId} className="prototype-favorite-row" onClick={() => editing ? dispatch({ type: 'favorite', id: favoriteId }) : router.push({ pathname: '/favorito/[id]', params: { id: favoriteId } })}>
-        <span className="prototype-favorite-icon" style={{ background: favoriteId === 'casa' ? '#34c759' : favoriteId === 'trabajo' ? '#ff9500' : '#0a7cff' }}>{editing ? '−' : favoriteId === 'trabajo' ? <img alt="" width="20" height="20" src={Asset.fromModule(require('../../assets/prototype/8efe1e8376353d0ca375.svg')).uri} /> : favoriteId === 'casa' ? <img alt="" width="20" height="20" src={Asset.fromModule(require('../../assets/prototype/eecaa0d5b4156d68b448.svg')).uri} /> : <CarIcon />}</span><span><strong>{item.name === 'Plaza en calle' ? item.address : item.name}</strong><small>{editing ? 'Pulsa para eliminar' : item.note || item.address}</small></span><span>›</span>
-      </button>; })}
-      {!state.favorites.length && <button className="prototype-favorite-row" onClick={() => go('/mapa')}><span className="prototype-favorite-icon">P</span><span><strong>Guarda tu primera plaza</strong><small>Encuéntrala en el mapa</small></span><span>›</span></button>}
+      {ids.map(favoriteId => {
+        const item = getFavoritePlace(state, favoriteId);
+        if (!item) return null;
+        const name = item.name === 'Plaza en calle' ? item.address : item.name;
+        const content = <>
+          <span className="prototype-favorite-icon" style={{ background: favoriteId === 'casa' ? '#34c759' : favoriteId === 'trabajo' ? '#ff9500' : '#0a7cff' }}>
+            {favoriteId === 'trabajo' ? <img alt="" width="20" height="20" src={Asset.fromModule(require('../../assets/prototype/8efe1e8376353d0ca375.svg')).uri} />
+              : favoriteId === 'casa' ? <img alt="" width="20" height="20" src={Asset.fromModule(require('../../assets/prototype/eecaa0d5b4156d68b448.svg')).uri} />
+              : <CarIcon />}
+          </span>
+          <span><strong>{name}</strong><small>{item.note || item.address}</small></span>
+        </>;
+        if (editing) return <div key={favoriteId} className="prototype-favorite-row is-editing">
+          {content}
+          <button type="button" className="prototype-favorite-trash" aria-label={`Eliminar ${name} de favoritos`}
+            onClick={() => setPendingRemoval({ id: favoriteId, name })}>
+            <img alt="" width="22" height="22" src={Asset.fromModule(require('../../assets/figma/Trash.svg')).uri} />
+          </button>
+        </div>;
+        return <button key={favoriteId} className="prototype-favorite-row"
+          onClick={() => router.push({ pathname: '/favorito/[id]', params: { id: favoriteId } })}>
+          {content}<span>›</span>
+        </button>;
+      })}
+      {!editing && !state.favorites.length && <button className="prototype-favorite-row" onClick={() => go('/mapa')}><span className="prototype-favorite-icon">P</span><span><strong>Guarda tu primera plaza</strong><small>Encuéntrala en el mapa</small></span><span>›</span></button>}
     </div>);
+    if (pendingRemoval) controls.push(
+      <Modal key="remove-favorite" title="¿Seguro que quieres eliminar la plaza?" closeLabel="Cancelar" close={() => setPendingRemoval(null)}>
+        <p className="prototype-removal-name">Se quitará «{pendingRemoval.name}» de tus favoritos.</p>
+        <button type="button" className="prototype-confirm-removal" onClick={() => {
+          dispatch({ type: 'remove-favorite', id: pendingRemoval.id });
+          if (ids.length === 1) setEditing(false);
+          setPendingRemoval(null);
+        }}>Eliminar</button>
+      </Modal>
+    );
     const suggestion = favoriteIsSaved(state, 'universidad');
     hit('Añadir Universidad', 274, 456, 79, 36, () => { if (!suggestion) dispatch({ type: 'favorite', id: 'universidad' }); });
     if (suggestion) text['68:2726'] = 'Añadido';

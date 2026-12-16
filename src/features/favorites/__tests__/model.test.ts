@@ -4,6 +4,17 @@ import { initialState, parkingReducer } from '@/features/parking/model';
 import { decodeFavoriteData, decodePreferences, encodePreferences } from '@/storage/session';
 
 describe('favoritos y notas', () => {
+  test('elimina solo el favorito elegido y repetir la confirmación no lo vuelve a guardar', () => {
+    let state = parkingReducer(initialState, { type: 'favorite', id: 'gran-via-32' });
+    state = parkingReducer(state, { type: 'remove-favorite', id: 'casa' });
+    expect(state.favoriteData.destinations).toEqual(['trabajo']);
+    expect(state.favorites).toContain('gran-via-32');
+    state = parkingReducer(state, { type: 'remove-favorite', id: 'gran-via-32' });
+    state = parkingReducer(state, { type: 'remove-favorite', id: 'gran-via-32' });
+    expect(state.favorites).not.toContain('gran-via-32');
+    expect(state.favoriteData.destinations).toEqual(['trabajo']);
+    expect(state.spaces).toEqual(initialState.spaces);
+  });
   test('guarda nombre y nota, recupera el formato anterior y respeta destinos eliminados', () => {
     let state = parkingReducer(initialState, { type: 'favorite-note', id: 'trabajo', note: 'Entrada por Montera' });
     state = parkingReducer(state, { type: 'favorite-name', id: 'trabajo', name: ' Oficina ' });

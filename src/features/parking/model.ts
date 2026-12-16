@@ -73,6 +73,7 @@ export type Action =
   | { type: 'occupy'; id: string }
   | { type: 'confirm'; id: string }
   | { type: 'favorite'; id: string }
+  | { type: 'remove-favorite'; id: string }
   | { type: 'favorite-note'; id: string; note: string }
   | { type: 'favorite-name'; id: string; name: string }
   | { type: 'hydrate'; favorites: string[]; favoriteData?: FavoriteData }
@@ -89,6 +90,12 @@ export function parkingReducer(state: ParkingState, action: Action): ParkingStat
       if (state.selectedId !== action.id || state.completedId === action.id || space?.availability !== 'available') return state;
       return { ...state, completedId: action.id, spaces: state.spaces.map(p => p.id === action.id ? occupyParking(p, false) : p) };
     }
+    case 'remove-favorite':
+      return {
+        ...state,
+        favorites: state.favorites.filter(id => id !== action.id),
+        favoriteData: { ...state.favoriteData, destinations: state.favoriteData.destinations.filter(id => id !== action.id) },
+      };
     case 'favorite': {
       if (destinationPlaces.some(p => p.id === action.id)) return { ...state, favoriteData: { ...state.favoriteData, destinations: state.favoriteData.destinations.includes(action.id) ? state.favoriteData.destinations.filter(id => id !== action.id) : [...state.favoriteData.destinations, action.id] } };
       return catalogue.some(p => p.id === action.id) ? { ...state, favorites: state.favorites.includes(action.id) ? state.favorites.filter(id => id !== action.id) : [...state.favorites, action.id] } : state;

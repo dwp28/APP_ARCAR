@@ -29,7 +29,7 @@ export function PrototypeCanvas({ children, screen }: { children: ReactNode; scr
     {!ready && <div className="prototype-loading" role="status">{failed ? <><p>No se pudo cargar esta pantalla.</p><button onClick={() => window.location.reload()}>Volver a intentar</button></> : <><span className="prototype-spinner" /><p>Cargando App Arcar…</p></>}</div>}
   </div>;
 }
-export function Modal({ title, children, close }: { title: string; children: ReactNode; close: () => void }) {
+export function Modal({ title, children, close, closeLabel = 'Cerrar' }: { title: string; children: ReactNode; close: () => void; closeLabel?: string }) {
   const ref = useRef<HTMLButtonElement>(null);
   const [visible, setVisible] = useState(false);
   const [closing, setClosing] = useState(false);
@@ -53,7 +53,7 @@ export function Modal({ title, children, close }: { title: string; children: Rea
           if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
         }
       }}>
-      <h2>{title}</h2><div>{children}</div><button ref={ref} onClick={dismiss}>Cerrar</button>
+      <h2>{title}</h2><div>{children}</div><button ref={ref} onClick={dismiss}>{closeLabel}</button>
     </section>
   </div>;
 }
